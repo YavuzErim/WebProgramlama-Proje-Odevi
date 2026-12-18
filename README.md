@@ -236,5 +236,3 @@ Uygulama `ModelContextProtocol.AspNetCore` paketini kullanarak `/mcp` adresinde 
    - `randevu_olustur` aracını `{"hayvanAdi": "Pamuk", "hizmetId": 1, "veterinerId": 1, "tarihSaat": "2026-12-21 14:00"}` ile çağırın -> `Bekliyor` durumunda randevu oluşur; aynı saate ikinci kez çağırıldığında çakışma nedeni açıkça döner.
 
 ---
-
-## 6. Ekran Görüntüleri
