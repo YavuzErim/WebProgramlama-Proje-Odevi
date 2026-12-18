@@ -1,0 +1,127 @@
+@* ============================================================================
+   Account/McpToken.cshtml — Kişisel MCP Bearer erişim belirteci üretme, iptal etme ve test kılavuzu sayfası
+   ============================================================================ *@
+@* Token durumu, yeni üretilen tek seferlik token, endpoint URL'si ve oluşturulma tarihini taşıyan model *@
+@model McpTokenViewModel
+@* Sayfa başlığı ayarı *@
+@{
+    @* Tarayıcı sekme başlığını "MCP Erişim Belirteci" olarak belirler *@
+    ViewData["Title"] = "MCP Erişim Belirteci";
+}
+
+@* Sayfa üst başlığı ve kullanıcının aktif MCP token durumunu gösteren banner *@
+<div class="page-banner mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+    @* Sol blok: kategori etiketi, başlık ve açıklama *@
+    <div>
+        @* Yapay zekâ entegrasyonu üst rozeti *@
+        <span class="badge bg-white mb-2" style="color:var(--studio-violet);">YAPAY ZEKÂ ENTEGRASYONU</span>
+        @* Robot simgeli sayfa ana başlığı *@
+        <h1 class="h2 fw-bold mb-1"><i class="bi bi-robot me-2" style="color:var(--studio-violet);"></i>MCP Erişim Belirteci</h1>
+        @* Desteklenen MCP istemcilerini açıklayan alt metin *@
+        <p class="text-muted mb-0">Claude Desktop, VS Code veya MCP Inspector için kişisel Bearer anahtarınızı yönetin</p>
+    </div>
+    @* Model.TokenMevcut değerine göre rengi ve metni değişen aktif/pasif token durum rozeti *@
+    <span class="badge @(Model.TokenMevcut ? "pastel-mint" : "bg-white border") px-3 py-2" style="color:@(Model.TokenMevcut ? "var(--studio-mint)" : "var(--studio-muted)");">
+        @(Model.TokenMevcut ? "Aktif Token Tanımlı" : "Token Oluşturulmamış")
+    </span>
+</div>
+
+@* Sol token yönetim kartı ve sağ MCP Inspector test adımları kartı satırı *@
+<div class="row g-4">
+    @* Sol sütun (7 birim): token gösterimi, sunucu ucu bilgisi ve üret/iptal düğmeleri *@
+    <div class="col-lg-7">
+        @* Eşit yükseklikte token yönetim kartı *@
+        <div class="card h-100">
+            @* Kart gövdesi *@
+            <div class="card-body p-4">
+                @* Yeni bir token az önce üretildiyse, ham metin değerini yalnızca bu yanıtta tek seferlik gösterir *@
+                @if (!string.IsNullOrWhiteSpace(Model.YeniUretilenToken))
+                {
+                    @* Sarı pastel vurgulu tek seferlik token gösterim kutusu *@
+                    <div class="p-3 rounded-4 pastel-butter border mb-4">
+                        @* Anahtar ikonlu dikkat başlığı *@
+                        <div class="fw-bold mb-2"><i class="bi bi-key-fill me-1 text-warning"></i>Yeni Kişisel MCP Token'ınız (Tek Seferlik Gösterim)</div>
+                        @* Token metin kutusu ve panoya kopyalama düğmesi grubu *@
+                        <div class="input-group my-2">
+                            @* Salt okunur (readonly) monospace biçimli üretilmiş ham Bearer token değeri *@
+                            <input type="text" id="mcpTokenValue" class="form-control font-monospace fw-bold bg-white" value="@Model.YeniUretilenToken" readonly />
+                            @* Tarayıcı Clipboard API kullanarak token metnini panoya kopyalayan düğme *@
+                            <button type="button" class="btn btn-vet" onclick="navigator.clipboard.writeText(document.getElementById('mcpTokenValue').value)">
+                                @* Pano ikonu ve Kopyala metni *@
+                                <i class="bi bi-clipboard me-1"></i>Kopyala
+                            </button>
+                        </div>
+                        @* Güvenlik notu: tokenın düz metin değil yalnızca SHA-256 özetiyle saklandığını bildirir *@
+                        <div class="small text-muted">Bu token veritabanında yalnızca SHA-256 özeti (hash) olarak saklanır.</div>
+                    </div>
+                }
+
+                @* Streamable HTTP MCP sunucu uç noktası URL'sini ve son üretim zamanını gösteren kutu *@
+                <div class="p-3 rounded-4 pastel-lavender mb-4">
+                    @* Sunucu ucu başlığı *@
+                    <div class="small fw-bold mb-1" style="color:var(--studio-violet);">MCP Sunucu Ucu (Streamable HTTP)</div>
+                    @* Dinamik olarak üretilen tam /mcp endpoint adresi *@
+                    <code class="fs-6">@Model.McpEndpointUrl</code>
+                    @* Önceden oluşturulmuş bir token varsa UTC tarihini yerel saate çevirip gösterir *@
+                    @if (Model.OlusturmaTarihi.HasValue)
+                    {
+                        @* Yerel tarih ve saat formatında son üretim bilgisi *@
+                        <div class="small text-muted mt-1">Son üretim: @Model.OlusturmaTarihi.Value.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</div>
+                    }
+                </div>
+
+                @* Yeni token üretme/yenileme ve mevcut tokenı iptal etme POST formları *@
+                <div class="d-flex flex-wrap gap-2">
+                    @* AccountController.McpTokenUret aksiyonuna POST göndererek yeni token oluşturur veya eskisini yeniler *@
+                    <form asp-action="McpTokenUret" method="post">
+                        @* Mevcut token durumuna göre düğme metnini "Token'ı Yenile" veya "Yeni Token Üret" olarak ayarlar *@
+                        <button type="submit" class="btn btn-vet">
+                            @* Yenileme ikonu ve dinamik düğme etiketi *@
+                            <i class="bi bi-arrow-repeat me-1"></i>@(Model.TokenMevcut ? "Token'ı Yenile" : "Yeni Token Üret")
+                        </button>
+                    </form>
+                    @* Kullanıcının aktif bir tokenı varsa iptal etme formunu görünür yapar *@
+                    @if (Model.TokenMevcut)
+                    {
+                        @* AccountController.McpTokenIptal aksiyonuna POST göndererek tokenı veritabanından kaldırır *@
+                        <form asp-action="McpTokenIptal" method="post">
+                            @* Kırmızı çerçeveli iptal düğmesi *@
+                            <button type="submit" class="btn btn-outline-danger">
+                                @* Çöp kutusu ikonu ve Token'ı İptal Et metni *@
+                                <i class="bi bi-trash me-1"></i>Token'ı İptal Et
+                            </button>
+                        </form>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @* Sağ sütun (5 birim): MCP Inspector ile hızlı test adımlarını anlatan rehber kartı *@
+    <div class="col-lg-5">
+        @* Eşit yükseklikte rehber kartı *@
+        <div class="card h-100">
+            @* Şeftali pastel arka planlı terminal başlıklı kart üstü *@
+            <div class="card-header pastel-peach fw-bold py-3 px-4">
+                @* Terminal ikonu ve başlık *@
+                <i class="bi bi-terminal me-2" style="color:var(--studio-peach);"></i>MCP Inspector Test Adımları
+            </div>
+            @* Adım adım bağlantı talimatları listesi *@
+            <div class="card-body p-4">
+                @* Numaralı test yönergesi listesi *@
+                <ol class="small d-flex flex-column gap-2 mb-0 ps-3">
+                    @* 1. Adım: MCP Inspector aracını npx ile başlatma komutu (@@ Razor kaçış karakteri tek @ üretir) *@
+                    <li>Terminalde <code>npx @@modelcontextprotocol/inspector</code> çalıştırın.</li>
+                    @* 2. Adım: Taşıma protokolü olarak Streamable HTTP seçimi *@
+                    <li>Transport Type: <strong>Streamable HTTP</strong> seçin.</li>
+                    @* 3. Adım: Sunucunun dinamik /mcp adresinin girilmesi *@
+                    <li>URL: <code>@Model.McpEndpointUrl</code> yazın.</li>
+                    @* 4. Adım: Kimlik doğrulama için Authorization Bearer başlığının eklenmesi *@
+                    <li>Custom Header ekleyin: <code>Authorization: Bearer &lt;TOKEN&gt;</code></li>
+                    @* 5. Adım: Bağlanıp sunucudaki 4 özel MCP aracının test edilmesi *@
+                    <li><strong>Connect</strong> ile bağlanıp <code>hizmetleri_listele</code>, <code>uygun_saatler</code>, <code>asi_takvimi</code> ve <code>randevu_olustur</code> araçlarını çağırın.</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,152 @@
+@* Bu form sayfasının modelinin EvcilHayvanFormViewModel olduğunu belirtir *@
+@model EvcilHayvanFormViewModel
+@* Sayfa başlığını belirleyen Razor bloğu *@
+@{
+    @* Layout ve tarayıcı sekmesi için sayfa başlığını atar *@
+    ViewData["Title"] = "Yeni Evcil Hayvan Ekle";
+}
+
+@* Form kartını yatayda ortalayan Bootstrap satırı *@
+<div class="row justify-content-center">
+    @* Masaüstü ekranlarda 7 sütun genişliğinde orta alan *@
+    <div class="col-lg-7">
+        @* Formu saran kart bileşeni *@
+        <div class="card">
+            @* Kart başlığı *@
+            <div class="card-header bg-white py-3">
+                @* Formun ana başlığı *@
+                <h1 class="h4 fw-bold mb-0">Yeni Evcil Hayvan Ekle</h1>
+            </div>
+            @* Kart gövdesi: form alanlarını içerir *@
+            <div class="card-body p-4">
+                @* EvcilHayvanlarController.Create POST action'ına dosya yükleme destekli (multipart/form-data) form *@
+                <form asp-action="Create" method="post" enctype="multipart/form-data">
+                    @* Yalnızca model düzeyindeki doğrulama hatalarını gösteren özet kutusu *@
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+
+                    @* Birinci satır: Hayvan adı ve türü alanları *@
+                    <div class="row g-3 mb-3">
+                        @* Hayvan adı giriş sütunu *@
+                        <div class="col-md-6">
+                            @* Ad özelliği için etiket *@
+                            <label asp-for="Ad" class="form-label fw-semibold"></label>
+                            @* Hayvan adı metin giriş alanı *@
+                            <input asp-for="Ad" class="form-control" placeholder="Ör. Pamuk" />
+                            @* Ad alanı doğrulama hata mesajı *@
+                            <span asp-validation-for="Ad" class="text-danger small"></span>
+                        </div>
+                        @* Hayvan türü seçim sütunu *@
+                        <div class="col-md-6">
+                            @* Tür özelliği için etiket *@
+                            <label asp-for="Tur" class="form-label fw-semibold"></label>
+                            @* Hayvan türü açılır listesi *@
+                            <select asp-for="Tur" class="form-select">
+                                @* Varsayılan boş seçim *@
+                                <option value="">Seçiniz...</option>
+                                @* Kedi türü seçeneği *@
+                                <option value="Kedi">Kedi</option>
+                                @* Köpek türü seçeneği *@
+                                <option value="Köpek">Köpek</option>
+                                @* Kuş türü seçeneği *@
+                                <option value="Kuş">Kuş</option>
+                                @* Tavşan türü seçeneği *@
+                                <option value="Tavşan">Tavşan</option>
+                                @* Hamster türü seçeneği *@
+                                <option value="Hamster">Hamster</option>
+                                @* Egzotik hayvan türü seçeneği *@
+                                <option value="Egzotik">Egzotik</option>
+                            </select>
+                            @* Tür alanı doğrulama hata mesajı *@
+                            <span asp-validation-for="Tur" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    @* İkinci satır: Irk ve cinsiyet alanları *@
+                    <div class="row g-3 mb-3">
+                        @* Irk giriş sütunu *@
+                        <div class="col-md-6">
+                            @* Irk özelliği için etiket *@
+                            <label asp-for="Irk" class="form-label fw-semibold"></label>
+                            @* Hayvan ırkı metin kutusu *@
+                            <input asp-for="Irk" class="form-control" placeholder="Ör. British Shorthair" />
+                            @* Irk alanı doğrulama hata mesajı *@
+                            <span asp-validation-for="Irk" class="text-danger small"></span>
+                        </div>
+                        @* Cinsiyet seçim sütunu *@
+                        <div class="col-md-6">
+                            @* Cinsiyet özelliği için etiket *@
+                            <label asp-for="Cinsiyet" class="form-label fw-semibold"></label>
+                            @* Cinsiyet açılır listesi *@
+                            <select asp-for="Cinsiyet" class="form-select">
+                                @* Cinsiyet belirtilmedi varsayılan seçeneği *@
+                                <option value="">Belirtilmedi</option>
+                                @* Dişi seçeneği *@
+                                <option value="Dişi">Dişi</option>
+                                @* Erkek seçeneği *@
+                                <option value="Erkek">Erkek</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    @* Üçüncü satır: Doğum tarihi ve kilo alanları *@
+                    <div class="row g-3 mb-3">
+                        @* Doğum tarihi sütunu *@
+                        <div class="col-md-6">
+                            @* Doğum tarihi etiketi *@
+                            <label asp-for="DogumTarihi" class="form-label fw-semibold"></label>
+                            @* Tarih seçici giriş alanı *@
+                            <input asp-for="DogumTarihi" type="date" class="form-control" />
+                            @* Doğum tarihi doğrulama hata mesajı *@
+                            <span asp-validation-for="DogumTarihi" class="text-danger small"></span>
+                        </div>
+                        @* Kilo sütunu *@
+                        <div class="col-md-6">
+                            @* Kilo (kg) etiketi *@
+                            <label asp-for="KiloKg" class="form-label fw-semibold"></label>
+                            @* 0.05 kg hassasiyetli sayısal kilo giriş alanı *@
+                            <input asp-for="KiloKg" type="number" step="0.05" class="form-control" />
+                            @* Kilo alanı doğrulama hata mesajı *@
+                            <span asp-validation-for="KiloKg" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    @* Fotoğraf yükleme alanı *@
+                    <div class="mb-3">
+                        @* Fotoğraf dosyası etiketi *@
+                        <label asp-for="FotografDosyasi" class="form-label fw-semibold"></label>
+                        @* Yalnızca izin verilen resim uzantılarını kabul eden dosya seçici *@
+                        <input asp-for="FotografDosyasi" type="file" class="form-control" accept=".jpg,.jpeg,.png,.webp,.gif" />
+                        @* Fotoğraf doğrulama hata mesajı *@
+                        <span asp-validation-for="FotografDosyasi" class="text-danger small"></span>
+                        @* Boyut ve uzantı kısıtını açıklayan yardımcı metin *@
+                        <div class="form-text">Maksimum 5 MB (.jpg, .png, .webp)</div>
+                    </div>
+
+                    @* Özel notlar metin alanı *@
+                    <div class="mb-4">
+                        @* Notlar etiketi *@
+                        <label asp-for="Notlar" class="form-label fw-semibold"></label>
+                        @* Alerji ve sağlık notları için çok satırlı metin kutusu *@
+                        <textarea asp-for="Notlar" class="form-control" rows="3" placeholder="Alerji, kronik rahatsızlık veya özel notlar..."></textarea>
+                        @* Notlar doğrulama hata mesajı *@
+                        <span asp-validation-for="Notlar" class="text-danger small"></span>
+                    </div>
+
+                    @* Form aksiyon butonları: İptal ve Kaydet *@
+                    <div class="d-flex justify-content-end gap-2">
+                        @* İşlemden vazgeçip listeye dönen bağlantı *@
+                        <a asp-action="Index" class="btn btn-light border">İptal</a>
+                        @* Formu sunucuya gönderen kaydet butonu *@
+                        <button type="submit" class="btn btn-vet px-4">Kaydet</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* İstemci tarafı jQuery doğrulama betiklerini layout'un Scripts bölümüne ekler *@
+@section Scripts {
+    @* Standart ASP.NET Core doğrulama script partial görünümünü dahil eder *@
+    <partial name="_ValidationScriptsPartial" />
+}

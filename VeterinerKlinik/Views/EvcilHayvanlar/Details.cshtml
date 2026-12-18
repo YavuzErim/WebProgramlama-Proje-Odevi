@@ -1,0 +1,195 @@
+@* Bu sayfanın tek bir EvcilHayvan nesnesini model olarak aldığını belirtir *@
+@model EvcilHayvan
+@* Sayfa başlığını dinamik olarak hayvanın adına ayarlayan Razor bloğu *@
+@{
+    @* Layout ve tarayıcı sekme başlığına evcil hayvanın adını atar *@
+    ViewData["Title"] = Model.Ad;
+}
+
+@* Üst profil banner alanı: hayvanın fotoğrafı/avatarı, temel bilgileri ve hızlı işlem butonları *@
+<div class="page-banner d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    @* Sol bölüm: büyük avatar ve özet kimlik bilgileri *@
+    <div class="d-flex align-items-center gap-3">
+        @* Hayvanın kayıtlı bir fotoğraf yolu varsa büyük profil görselini gösterir *@
+        @if (!string.IsNullOrWhiteSpace(Model.FotografYolu))
+        {
+            @* Evcil hayvanın büyük boyutlu profil fotoğrafı *@
+            <img src="@Model.FotografYolu" alt="@Model.Ad" class="pet-avatar-lg" />
+        }
+        else
+        {
+            @* Fotoğraf yoksa hayvan adının ilk harfini büyük harf olarak gösteren yer tutucu *@
+            <div class="pet-avatar-lg bg-white d-flex align-items-center justify-content-center display-3 fw-bold font-display" style="color:var(--studio-violet);">
+                @* Hayvan adının baş harfini ekrana basar *@
+                @Model.Ad[0]
+            </div>
+        }
+        @* Tür, ırk, ad, doğum tarihi, kilo ve cinsiyet bilgilerini içeren alan *@
+        <div>
+            @* Hayvanın tür ve ırkını orta nokta ile ayırarak rozet içinde gösterir *@
+            <span class="badge bg-white text-dark mb-1">@Model.Tur &middot; @Model.Irk</span>
+            @* Evcil hayvanın adını ana başlık olarak gösterir *@
+            <h1 class="h2 fw-bold mb-1">@Model.Ad</h1>
+            @* Doğum tarihi, kilo ve cinsiyet detay satırı *@
+            <div class="small" style="color:var(--studio-muted);">
+                @* Doğum günü ikonu ve formatlanmış doğum tarihi *@
+                <i class="bi bi-cake2-fill me-1" style="color:var(--studio-peach);"></i>@Model.DogumTarihi.ToString("dd.MM.yyyy") &nbsp;&middot;&nbsp;
+                @* Ağırlık ikonu ve iki ondalıklı kilo değeri *@
+                <i class="bi bi-speedometer me-1" style="color:var(--studio-mint);"></i>@Model.KiloKg.ToString("N2") kg &nbsp;&middot;&nbsp;
+                @* Cinsiyet belirtilmemişse varsayılan metni gösterir *@
+                @(Model.Cinsiyet ?? "Cinsiyet belirtilmemiş")
+            </div>
+        </div>
+    </div>
+    @* Sağ bölüm: bu hayvan için randevu, aşı, düzenleme ve listeye dönüş butonları *@
+    <div class="d-flex flex-wrap gap-2">
+        @* Bu hayvanın kimliğiyle Randevular/Create sayfasına yönlendiren buton *@
+        <a asp-controller="Randevular" asp-action="Create" asp-route-hayvanId="@Model.Id" class="btn btn-vet">
+            @* Takvim ikonu ve buton etiketi *@
+            <i class="bi bi-calendar2-plus me-1"></i>Randevu Al
+        </a>
+        @* Bu hayvanın kimliğiyle Asilar/Create sayfasına yönlendiren buton *@
+        <a asp-controller="Asilar" asp-action="Create" asp-route-hayvanId="@Model.Id" class="btn btn-peach">
+            @* Aşı kalkan ikonu ve buton etiketi *@
+            <i class="bi bi-shield-plus me-1"></i>Aşı Ekle
+        </a>
+        @* Evcil hayvan bilgilerini düzenleme sayfasına yönlendiren buton *@
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-vet">Düzenle</a>
+        @* Evcil hayvanlar listesine (Index) geri dönen buton *@
+        <a asp-action="Index" class="btn btn-light border">Listeye Dön</a>
+    </div>
+</div>
+
+@* Hayvana ait özel not girilmişse sarı/tereyağı pastel kutu içinde görüntüler *@
+@if (!string.IsNullOrWhiteSpace(Model.Notlar))
+{
+    @* Özel notları vurgulayan kart *@
+    <div class="card pastel-butter border-0 mb-4">
+        @* Kart içi metin alanı *@
+        <div class="card-body py-3 px-4">
+            @* Not ikonu, başlığı ve kayıtlı özel not içeriği *@
+            <strong style="color:#b45309;"><i class="bi bi-sticky-fill me-2"></i>Özel Notlar:</strong> @Model.Notlar
+        </div>
+    </div>
+}
+
+@* Sayfanın alt kısmı: solda Aşı Geçmişi, sağda Randevu ve Muayene Geçmişi kartları *@
+<div class="row g-4">
+    @* Sol sütun: Aşı geçmişi tablosu *@
+    <div class="col-lg-6">
+        @* Tam yükseklikli aşı geçmişi kartı *@
+        <div class="card h-100">
+            @* Kart başlığı: toplam aşı sayısı ve hızlı aşı ekleme bağlantısı *@
+            <div class="card-header pastel-mint py-3 px-4 fw-bold d-flex justify-content-between align-items-center">
+                @* Kalkan ikonu ve toplam aşı sayısı *@
+                <span><i class="bi bi-shield-fill-check me-2" style="color:var(--studio-mint);"></i>Aşı Geçmişi (@Model.AsiKayitlari.Count)</span>
+                @* Bu hayvan için yeni aşı kaydı oluşturma sayfasına yönlendiren küçük buton *@
+                <a asp-controller="Asilar" asp-action="Create" asp-route-hayvanId="@Model.Id" class="btn btn-sm bg-white border">+ Aşı Ekle</a>
+            </div>
+            @* Kart gövdesi: aşı tablosunu veya boş durum mesajını barındırır *@
+            <div class="card-body p-0">
+                @* Hayvana ait hiç aşı kaydı yoksa bilgilendirme mesajı gösterir *@
+                @if (!Model.AsiKayitlari.Any())
+                {
+                    @* Aşı kaydı bulunmadığını bildiren ortalanmış metin *@
+                    <p class="text-muted text-center py-5 mb-0">Henüz aşı kaydı bulunmuyor.</p>
+                }
+                else
+                {
+                    @* Küçük ekranlarda yatay kaydırılabilir tablo kapsayıcısı *@
+                    <div class="table-responsive">
+                        @* Aşı kayıtlarını listeleyen tablo *@
+                        <table class="table table-hover align-middle mb-0 small">
+                            @* Tablo sütun başlıkları *@
+                            <thead>
+                                <tr>
+                                    @* Aşı adı sütunu *@
+                                    <th>Aşı</th>
+                                    @* Aşının yapıldığı tarih sütunu *@
+                                    <th>Yapıldığı</th>
+                                    @* Sonraki doz tarihi sütunu *@
+                                    <th>Sonraki Doz</th>
+                                    @* Detay butonu için boş başlık sütunu *@
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            @* Tablo veri satırları *@
+                            <tbody>
+                                @* Hayvanın her bir aşı kaydı için bir tablo satırı oluşturur *@
+                                @foreach (var asi in Model.AsiKayitlari)
+                                {
+                                    <tr>
+                                        @* Aşının adını kalın fontla gösterir *@
+                                        <td class="fw-bold">@asi.AsiAdi</td>
+                                        @* Aşının uygulandığı tarihi gün.ay.yıl biçiminde gösterir *@
+                                        <td>@asi.YapildigiTarih.ToString("dd.MM.yyyy")</td>
+                                        @* Sonraki doz tarihi varsa formatlar, yoksa tire (-) gösterir *@
+                                        <td>@(asi.SonrakiDozTarihi?.ToString("dd.MM.yyyy") ?? "-")</td>
+                                        @* Sağa hizalı detay bağlantısı hücresi *@
+                                        <td class="text-end">
+                                            @* Seçilen aşı kaydının detay sayfasına yönlendiren buton *@
+                                            <a asp-controller="Asilar" asp-action="Details" asp-route-id="@asi.Id" class="btn btn-sm btn-outline-vet">Detay</a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    @* Sağ sütun: Randevu ve muayene geçmişi listesi *@
+    <div class="col-lg-6">
+        @* Tam yükseklikli randevu geçmişi kartı *@
+        <div class="card h-100">
+            @* Kart başlığı: takvim ikonu ve toplam randevu sayısı *@
+            <div class="card-header pastel-lavender py-3 px-4 fw-bold">
+                <i class="bi bi-calendar2-heart-fill me-2" style="color:var(--studio-violet);"></i>Randevu ve Muayene Geçmişi (@Model.Randevular.Count)
+            </div>
+            @* Kart gövdesi: randevu özet kartları veya boş durum mesajı *@
+            <div class="card-body p-3">
+                @* Hayvana ait hiç randevu yoksa boş durum mesajı gösterir *@
+                @if (!Model.Randevular.Any())
+                {
+                    @* Randevu bulunmadığını bildiren mesaj *@
+                    <p class="text-muted text-center py-5 mb-0">Henüz randevu kaydı bulunmuyor.</p>
+                }
+                else
+                {
+                    @* Randevu öğelerini dikey olarak sıralayan kapsayıcı *@
+                    <div class="d-flex flex-column gap-2">
+                        @* Hayvanın her bir randevusu için tıklanabilir özet kart oluşturur *@
+                        @foreach (var r in Model.Randevular)
+                        {
+                            @* Tıklandığında ilgili randevunun detay sayfasına yönlendiren bağlantı kartı *@
+                            <a asp-controller="Randevular" asp-action="Details" asp-route-id="@r.Id" class="p-3 rounded-4 border text-decoration-none text-reset card-hover d-block bg-white">
+                                @* Üst satır: hizmet adı ve randevu durumu rozeti *@
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    @* Randevunun ilişkili hizmet adını gösterir *@
+                                    <strong>@r.Hizmet?.Ad</strong>
+                                    @* Randevunun mevcut durumunu (Bekliyor, Onaylandı vb.) rozet olarak gösterir *@
+                                    <span class="badge pastel-lavender" style="color:var(--studio-violet);">@r.Durum</span>
+                                </div>
+                                @* Randevu başlangıç tarih-saati ve veteriner hekim bilgisi *@
+                                <div class="small text-muted">
+                                    @r.BaslangicZamani.ToString("dd.MM.yyyy HH:mm") &middot; @r.Veteriner?.Unvan @r.Veteriner?.AdSoyad
+                                </div>
+                                @* Randevuya ait muayene notu girilmişse yeşil pastel kutuda gösterir *@
+                                @if (!string.IsNullOrWhiteSpace(r.MuayeneNotu))
+                                {
+                                    @* Veteriner muayene notu kutusu *@
+                                    <div class="small mt-2 p-2 rounded-3 pastel-mint" style="color:#0f766e;">
+                                        @* Medikal defter ikonu ve muayene notu metni *@
+                                        <i class="bi bi-journal-medical me-1"></i>@r.MuayeneNotu
+                                    </div>
+                                }
+                            </a>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

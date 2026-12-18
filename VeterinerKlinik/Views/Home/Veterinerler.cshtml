@@ -1,0 +1,114 @@
+@* ============================================================================
+   Home/Veterinerler.cshtml — Veteriner hekim kadrosunu uzmanlık filtresi, hizmetler ve haftalık müsaitlikle listeler
+   ============================================================================ *@
+@* Veteriner özet bilgilerini, hizmetlerini ve müsaitliklerini taşıyan DTO listesini bağlar *@
+@model List<VeterinerListDto>
+@* Sayfa başlığı ve kart başlık renk dizisi ayarları *@
+@{
+    @* Tarayıcı sekme başlığını ayarlar *@
+    ViewData["Title"] = "Veteriner Hekimlerimiz";
+    @* Hekim kartlarının üst şeritlerinde sırayla kullanılacak pastel renk sınıfları *@
+    string[] tints = ["pastel-lavender", "pastel-peach", "pastel-mint", "pastel-butter"];
+}
+
+@* Sayfa üst başlığı ve uzmanlık alanına göre GET arama/filtreleme formu *@
+<div class="page-banner d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    @* Sol kısım: üst rozet, ana başlık ve açıklama *@
+    <div>
+        @* Kadromuz rozeti *@
+        <span class="badge bg-white mb-2" style="color:var(--studio-peach);">KADROMUZ</span>
+        @* Sayfa ana başlığı *@
+        <h1 class="h2 fw-bold mb-1">Uzman Veteriner Hekimlerimiz</h1>
+        @* Alt açıklama metni *@
+        <p class="text-muted mb-0">Uzmanlık alanları, verdikleri hizmetler ve haftalık çalışma takvimi</p>
+    </div>
+    @* Sorgu dizesi (?uzmanlik=...) ile sunucu tarafında hekim filtreleyen GET formu *@
+    <form method="get" class="d-flex gap-2">
+        @* Mevcut arama terimini koruyan uzmanlık alanı metin kutusu *@
+        <input type="text" name="uzmanlik" value="@ViewBag.Uzmanlik" class="form-control" placeholder="Uzmanlık ara (ör. Cerrahi)..." />
+        @* Filtreleme isteğini gönderen düğme *@
+        <button type="submit" class="btn btn-vet">Filtrele</button>
+        @* Aktif bir uzmanlık filtresi varsa aramayı sıfırlayan Temizle bağlantısını gösterir *@
+        @if (!string.IsNullOrWhiteSpace(ViewBag.Uzmanlik as string))
+        {
+            @* Filtresiz Veterinerler aksiyonuna geri dönen düğme *@
+            <a asp-action="Veterinerler" class="btn btn-outline-vet">Temizle</a>
+        }
+    </form>
+</div>
+
+@* Hekim kartlarını 2 sütunlu duyarlı ızgarada gösteren satır *@
+<div class="row g-4">
+    @* Pastel renk dizisini döndürmek için sayaç değişkeni *@
+    @{ var i = 0; }
+    @* Filtrelenmiş her bir veteriner DTO kaydı için kart oluşturur *@
+    @foreach (var vet in Model)
+    {
+        @* Mevcut kartın pastel başlık rengini seçer ve sayacı bir artırır *@
+        var tint = tints[i++ % tints.Length];
+        @* Büyük ekranlarda iki sütunlu yerleşim *@
+        <div class="col-lg-6">
+            @* Hover animasyonlu, eşit yükseklikli veteriner kartı *@
+            <div class="card card-hover h-100">
+                @* Pastel renkli kart başlığı: baş harf ikonu, tam ad, uzmanlık ve klinik rozeti *@
+                <div class="p-3 px-4 @tint d-flex justify-content-between align-items-center">
+                    @* Sol blok: avatar baloncuğu ve hekim kimlik bilgileri *@
+                    <div class="d-flex align-items-center gap-3">
+                        @* Hekimin adının ilk harfini gösteren beyaz gölgeli baloncuk *@
+                        <div class="icon-bubble bg-white shadow-sm font-display fw-bold" style="color:var(--studio-violet);">
+                            @vet.AdSoyad[0]
+                        </div>
+                        @* Hekimin unvan+ad bilgisi ve uzmanlık alanı *@
+                        <div>
+                            @* DTO'daki birleştirilmiş unvan ve ad-soyad *@
+                            <h2 class="h5 fw-bold mb-0">@vet.TamAd</h2>
+                            @* Mor renkli uzmanlık alanı alt başlığı *@
+                            <div class="small fw-semibold" style="color:var(--studio-violet);">@vet.UzmanlikAlani</div>
+                        </div>
+                    </div>
+                    @* Hekimin bağlı bulunduğu klinik adı rozeti *@
+                    <span class="badge bg-white text-dark border">@vet.KlinikAdi</span>
+                </div>
+                @* Kart gövdesi: biyografi, verilen hizmetler ve haftalık çalışma gün/saatleri *@
+                <div class="card-body p-4">
+                    @* Hekimin biyografi metni doluysa kart üstünde gösterir *@
+                    @if (!string.IsNullOrWhiteSpace(vet.Biyografi))
+                    {
+                        @* Kısa hekim özgeçmişi *@
+                        <p class="small text-muted mb-3">@vet.Biyografi</p>
+                    }
+
+                    @* Hekimin verebildiği hizmetleri listeleyen alt blok *@
+                    <div class="mb-3">
+                        @* Hizmetler alt başlığı *@
+                        <div class="small fw-bold mb-2" style="color:var(--studio-muted);">Verebildiği Hizmetler</div>
+                        @* Hizmet rozetlerini satır kaydırmalı olarak dizer *@
+                        <div class="d-flex flex-wrap gap-2">
+                            @* Hekime tanımlı her hizmet için ad ve süre rozeti oluşturur *@
+                            @foreach (var h in vet.Hizmetler)
+                            {
+                                @* Hizmet adı ve dakika bilgisini gösteren nane yeşili rozet *@
+                                <span class="badge pastel-mint" style="color:var(--studio-mint);">@h.Ad &middot; @h.SureDakika dk</span>
+                            }
+                        </div>
+                    </div>
+
+                    @* Hekimin haftalık çalışma gün ve saat aralıklarını listeleyen alt blok *@
+                    <div>
+                        @* Müsaitlik alt başlığı *@
+                        <div class="small fw-bold mb-2" style="color:var(--studio-muted);">Haftalık Müsaitlik</div>
+                        @* Müsaitlik etiketlerini esnek düzende sıralar *@
+                        <div class="d-flex flex-wrap gap-1">
+                            @* Her müsaitlik dilimi için gün adı ve başlangıç-bitiş saatini yazar *@
+                            @foreach (var m in vet.Musaitlikler)
+                            {
+                                @* Gün ve saat aralığı rozeti *@
+                                <span class="badge bg-white text-dark border">@m.GunAdi @m.BaslangicSaati-@m.BitisSaati</span>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

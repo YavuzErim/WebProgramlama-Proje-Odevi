@@ -1,0 +1,130 @@
+@* Veterinerin müsaitlik yönetim ekranı için model tipini VeterinerMusaitlikViewModel olarak tanımlar *@
+@model VeterinerMusaitlikViewModel
+@* Sayfa başlığını ilgili hekimin adıyla dinamik olarak oluşturur *@
+@{ ViewData["Title"] = $"Müsaitlik Saatleri - {Model.Veteriner.AdSoyad}"; }
+
+@* Üst başlık bilgisi ve hekimler listesine geri dönüş butonunu içeren satır *@
+<div class="d-flex justify-content-between align-items-center mb-4">
+    @* Sol taraftaki hekim adı ve bağlı kliniğin çalışma saatleri özeti *@
+    <div>
+        @* Hekimin unvanı ve ad-soyadıyla sayfa başlığı *@
+        <h1 class="h3 fw-bold mb-1">@Model.Veteriner.Unvan @Model.Veteriner.AdSoyad - Müsaitlik Saatleri</h1>
+        @* Hekimin görev yaptığı kliniğin açılış-kapanış saatlerini referans olarak gösterir *@
+        <p class="text-muted mb-0">Klinik Saatleri: @Model.Veteriner.Klinik?.AcilisSaati.ToString("HH:mm") - @Model.Veteriner.Klinik?.KapanisSaati.ToString("HH:mm")</p>
+    </div>
+    @* Veteriner listesine (Index) geri dönen bağlantı *@
+    <a asp-action="Index" class="btn btn-light border">&larr; Hekimlere Dön</a>
+</div>
+
+@* Sol tarafta yeni müsaitlik ekleme formu, sağ tarafta mevcut müsaitlik listesi olacak şekilde iki sütunlu ızgara *@
+<div class="row g-4">
+    @* Sol sütun (5/12): Yeni müsaitlik aralığı ekleme kartı *@
+    <div class="col-lg-5">
+        @* Form kartı kapsayıcısı *@
+        <div class="card">
+            @* Kart başlığı *@
+            <div class="card-header bg-white fw-bold">Yeni Müsaitlik Aralığı Ekle</div>
+            @* Kart gövdesi *@
+            <div class="card-body">
+                @* Yeni çalışma saatini POST yöntemiyle MusaitlikEkle aksiyonuna gönderen form *@
+                <form asp-action="MusaitlikEkle" method="post">
+                    @* Hangi veterinere müsaitlik eklendiğini gizli alanda taşır *@
+                    <input type="hidden" asp-for="VeterinerId" />
+                    @* Haftanın günü seçim alanı *@
+                    <div class="mb-3">
+                        @* Gun özelliği etiketi *@
+                        <label asp-for="Gun" class="form-label fw-semibold"></label>
+                        @* DayOfWeek enum değerlerini Türkçe gün adlarıyla listeleyen açılır kutu *@
+                        <select asp-for="Gun" class="form-select">
+                            @* Pazartesi seçeneği *@
+                            <option value="@DayOfWeek.Monday">Pazartesi</option>
+                            @* Salı seçeneği *@
+                            <option value="@DayOfWeek.Tuesday">Salı</option>
+                            @* Çarşamba seçeneği *@
+                            <option value="@DayOfWeek.Wednesday">Çarşamba</option>
+                            @* Perşembe seçeneği *@
+                            <option value="@DayOfWeek.Thursday">Perşembe</option>
+                            @* Cuma seçeneği *@
+                            <option value="@DayOfWeek.Friday">Cuma</option>
+                            @* Cumartesi seçeneği *@
+                            <option value="@DayOfWeek.Saturday">Cumartesi</option>
+                            @* Pazar seçeneği *@
+                            <option value="@DayOfWeek.Sunday">Pazar</option>
+                        </select>
+                    </div>
+                    @* Başlangıç ve bitiş saatlerini yan yana yerleştiren satır *@
+                    <div class="row g-3 mb-3">
+                        @* Sol yarı: Başlangıç saati seçici *@
+                        <div class="col-6">
+                            @* BaslangicSaati etiketi *@
+                            <label asp-for="BaslangicSaati" class="form-label fw-semibold"></label>
+                            @* Saat türünde (type="time") başlangıç girişi *@
+                            <input asp-for="BaslangicSaati" type="time" class="form-control" />
+                        </div>
+                        @* Sağ yarı: Bitiş saati seçici *@
+                        <div class="col-6">
+                            @* BitisSaati etiketi *@
+                            <label asp-for="BitisSaati" class="form-label fw-semibold"></label>
+                            @* Saat türünde (type="time") bitiş girişi *@
+                            <input asp-for="BitisSaati" type="time" class="form-control" />
+                        </div>
+                    </div>
+                    @* Tam genişlikli müsaitlik ekleme butonu *@
+                    <button type="submit" class="btn btn-vet w-100">Müsaitlik Ekle</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    @* Sağ sütun (7/12): Hekimin mevcut tanımlı çalışma saatleri tablosu *@
+    <div class="col-lg-7">
+        @* Liste kartı kapsayıcısı *@
+        <div class="card">
+            @* Kart başlığı ve toplam tanımlı müsaitlik adedi *@
+            <div class="card-header bg-white fw-bold">Tanımlı Çalışma Saatleri (@Model.Musaitlikler.Count)</div>
+            @* Kenar boşluksuz tablo kapsayıcısı *@
+            <div class="card-body p-0">
+                @* Müsaitlik satırlarını gösteren tablo *@
+                <table class="table table-hover align-middle mb-0">
+                    @* Tablo sütun başlıkları *@
+                    <thead class="table-light">
+                        <tr>
+                            @* Haftanın günü sütunu *@
+                            <th>Gün</th>
+                            @* Başlangıç-bitiş saat aralığı sütunu *@
+                            <th>Saat Aralığı</th>
+                            @* Sağ hizalı silme işlemi sütunu *@
+                            <th class="text-end">İşlem</th>
+                        </tr>
+                    </thead>
+                    @* Tanımlı müsaitliklerin listelendiği tablo gövdesi *@
+                    <tbody>
+                        @* Model.Musaitlikler koleksiyonundaki her kayıt için satır oluşturur *@
+                        @foreach (var m in Model.Musaitlikler)
+                        {
+                            @* Tek bir müsaitlik kaydına ait satır *@
+                            <tr>
+                                @* DayOfWeek değerini VeterinerService.GunAdiGetir ile Türkçe gün adına çevirir *@
+                                <td class="fw-semibold">@VeterinerService.GunAdiGetir(m.Gun)</td>
+                                @* Başlangıç ve bitiş saatlerini SS:dd formatında gösterir *@
+                                <td>@m.BaslangicSaati.ToString("HH:mm") - @m.BitisSaati.ToString("HH:mm")</td>
+                                @* Sağ hizalı silme formu hücresi *@
+                                <td class="text-end">
+                                    @* Seçili müsaitlik kaydını POST isteğiyle silen satır içi form *@
+                                    <form asp-action="MusaitlikSil" method="post" class="d-inline">
+                                        @* Silinecek müsaitlik kaydının ID'sini gönderir *@
+                                        <input type="hidden" name="musaitlikId" value="@m.Id" />
+                                        @* İşlem sonrası aynı hekimin sayfasına dönebilmek için veteriner ID'sini gönderir *@
+                                        <input type="hidden" name="veterinerId" value="@Model.VeterinerId" />
+                                        @* Müsaitlik kaydını silen kırmızı çerçeveli buton *@
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

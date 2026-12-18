@@ -1,0 +1,204 @@
+@* İlk yüklemede sunucudan gelen özet ve hizmet bazlı ciro raporları için model tipini tanımlar *@
+@model GenelOzetRaporDto
+@* Tarayıcı başlığını Ciro & Hizmet Raporları olarak ayarlar *@
+@{ ViewData["Title"] = "Ciro & Hizmet Raporları"; }
+
+@* Üst başlık, REST API açıklaması ve tarih aralığı filtreleme kontrollerini içeren satır *@
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    @* Sol taraftaki sayfa başlığı ve veri kaynağı açıklama metni *@
+    <div>
+        @* Sayfa ana başlığı *@
+        <h1 class="h3 fw-bold mb-1">Hizmet Bazlı Randevu ve Ciro Raporu</h1>
+        @* Verilerin hangi REST API uç noktasından çekildiğini açıklayan alt bilgi *@
+        <p class="text-muted small mb-0">Veriler <code>GET /api/raporlar/hizmet-ciro</code> REST API ucundan LINQ sorguları ile canlı çekilir.</p>
+    </div>
+    @* Sağ taraftaki AJAX tarih filtresi girişleri ve aksiyon butonları *@
+    <div class="d-flex flex-wrap align-items-end gap-2">
+        @* Başlangıç tarihi seçici grubu *@
+        <div>
+            @* Başlangıç tarihi etiketi *@
+            <label class="form-label small mb-1">Başlangıç</label>
+            @* JS tarafından okunacak başlangıç tarihi input'u *@
+            <input type="date" id="raporBaslangic" class="form-control form-control-sm" />
+        </div>
+        @* Bitiş tarihi seçici grubu *@
+        <div>
+            @* Bitiş tarihi etiketi *@
+            <label class="form-label small mb-1">Bitiş</label>
+            @* JS tarafından okunacak bitiş tarihi input'u *@
+            <input type="date" id="raporBitis" class="form-control form-control-sm" />
+        </div>
+        @* Seçilen tarihlerle REST API isteğini tetikleyen filtreleme butonu *@
+        <button type="button" id="btnRaporFiltrele" class="btn btn-sm btn-vet">API'den Getir</button>
+        @* Tarih alanlarını temizleyip tüm verileri API'den yeniden çeken sıfırlama butonu *@
+        <button type="button" id="btnRaporSifirla" class="btn btn-sm btn-light border">Tümü</button>
+    </div>
+</div>
+
+@* Hizmet bazlı randevu ve ciro rapor tablosunu barındıran kart *@
+<div class="card">
+    @* Kenar boşluksuz kart gövdesi *@
+    <div class="card-body p-0">
+        @* Dar ekranlarda yatay kaydırma sağlayan tablo kapsayıcısı *@
+        <div class="table-responsive">
+            @* JS ile güncellenen ana rapor tablosu *@
+            <table class="table table-hover align-middle mb-0" id="raporTablosu">
+                @* Açık gri arka planlı sütun başlıkları *@
+                <thead class="table-light">
+                    <tr>
+                        @* Hizmet adı sütunu *@
+                        <th>Hizmet</th>
+                        @* İlgili klinik sütunu *@
+                        <th>Klinik</th>
+                        @* Hizmetin birim ücreti sütunu *@
+                        <th class="text-end">Birim Ücret</th>
+                        @* Toplam randevu adedi sütunu *@
+                        <th class="text-center">Toplam</th>
+                        @* Tamamlanan randevu sayısı sütunu *@
+                        <th class="text-center">Tamamlanan</th>
+                        @* Onaylanmış randevu sayısı sütunu *@
+                        <th class="text-center">Onaylı</th>
+                        @* Onay bekleyen randevu sayısı sütunu *@
+                        <th class="text-center">Bekleyen</th>
+                        @* Tüm geçerli randevular üzerinden toplam ciro sütunu *@
+                        <th class="text-end">Toplam Ciro</th>
+                        @* Sadece tamamlanan randevulardan elde edilen gerçekleşen ciro sütunu *@
+                        <th class="text-end">Gerçekleşen Ciro</th>
+                    </tr>
+                </thead>
+                @* İlk yüklemede sunucu verisiyle dolan, filtrelemede AJAX ile yenilenen tablo gövdesi *@
+                <tbody id="raporBody">
+                    @* Sunucudan ilk render'da gelen hizmet bazlı rapor satırlarını döngüyle basar *@
+                    @foreach (var item in Model.HizmetBazliRaporlar)
+                    {
+                        @* Tek bir hizmetin istatistik satırı *@
+                        <tr>
+                            @* Hizmet adını yarı kalın gösterir *@
+                            <td class="fw-semibold">@item.HizmetAdi</td>
+                            @* Kliniğin adını küçük ve sönük metinle gösterir *@
+                            <td class="small text-muted">@item.KlinikAdi</td>
+                            @* Birim ücreti iki ondalıklı TL biçiminde sağa hizalı gösterir *@
+                            <td class="text-end">@item.BirimUcret.ToString("N2") ₺</td>
+                            @* Toplam randevu sayısını ortalı ve kalın gösterir *@
+                            <td class="text-center fw-bold">@item.ToplamRandevuSayisi</td>
+                            @* Tamamlanan randevu sayısını yeşil renkte gösterir *@
+                            <td class="text-center text-success">@item.TamamlananSayisi</td>
+                            @* Onaylanan randevu sayısını mavi renkte gösterir *@
+                            <td class="text-center text-primary">@item.OnaylananSayisi</td>
+                            @* Bekleyen randevu sayısını sarı renkte gösterir *@
+                            <td class="text-center text-warning">@item.BekleyenSayisi</td>
+                            @* Toplam ciro tutarını kalın ve sağa hizalı gösterir *@
+                            <td class="text-end fw-bold">@item.ToplamCiro.ToString("N2") ₺</td>
+                            @* Gerçekleşen ciro tutarını yeşil ve yarı kalın gösterir *@
+                            <td class="text-end text-success fw-semibold">@item.GerceklesenCiro.ToString("N2") ₺</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@* Sayfaya özel AJAX rapor filtreleme betiklerini Layout'un Scripts bölümüne ekler *@
+@section Scripts {
+    <script>
+        // ====================================================================
+        // Admin Ciro Raporu — GET /api/raporlar/hizmet-ciro AJAX Entegrasyonu
+        // ====================================================================
+        // DOM tamamen yüklendiğinde jQuery başlangıç fonksiyonunu çalıştırır
+        $(function () {
+            // Sayısal tutarları Türkçe para birimi biçimine (ör. 1.250,00 ₺) çevirir
+            function formatMoney(v) {
+                // Değeri sayıya çevirip tr-TR yerel ayarıyla iki ondalıklı biçimlendirir ve ₺ ekler
+                return Number(v).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₺';
+            }
+
+            // Seçilen başlangıç/bitiş tarihleriyle REST API'yi çağırır ve tabloyu yeniden oluşturur
+            function loadReport() {
+                // Başlangıç tarihi input değerini okur
+                const baslangic = $('#raporBaslangic').val();
+                // Bitiş tarihi input değerini okur
+                const bitis = $('#raporBitis').val();
+                // Query string parametrelerini güvenle birleştirmek için URLSearchParams nesnesi oluşturur
+                const params = new URLSearchParams();
+                // Başlangıç tarihi seçildiyse sorgu parametresine ekler
+                if (baslangic) params.append('baslangic', baslangic);
+                // Bitiş tarihi seçildiyse sorgu parametresine ekler
+                if (bitis) params.append('bitis', bitis);
+
+                // Parametre varsa '?' ile ekleyerek hedef REST API URL'sini oluşturur
+                const url = '/api/raporlar/hizmet-ciro' + (params.toString() ? '?' + params.toString() : '');
+                // API yanıtı beklenirken tablo gövdesinde yükleniyor bilgisi gösterir
+                $('#raporBody').html('<tr><td colspan="9" class="text-center py-4">Yükleniyor...</td></tr>');
+
+                // Admin oturum çerezi otomatik gönderildiği için [Authorize(Roles = "Admin")] doğrulaması geçer
+                // Belirlenen API ucuna JSON bekleyen AJAX GET isteği gönderir
+                $.getJSON(url)
+                    // İstek başarılı olduğunda dönen satır dizisini işler
+                    .done(function (rows) {
+                        // Tablo gövdesine eklenecek HTML metnini biriktiren değişken
+                        let html = '';
+                        // Tüm hizmetlerin toplam ciro birikimi
+                        let toplamCiro = 0;
+                        // Tüm hizmetlerin gerçekleşen ciro birikimi
+                        let gercekCiro = 0;
+                        // Tüm hizmetlerdeki toplam randevu adedi birikimi
+                        let toplamAdet = 0;
+
+                        // API'den dönen her bir hizmet raporu satırı için döngü kurar
+                        rows.forEach(function (r) {
+                            // Genel toplam ciroya mevcut hizmetin cirosunu ekler
+                            toplamCiro += r.toplamCiro;
+                            // Genel gerçekleşen ciroya mevcut hizmetin gerçekleşen cirosunu ekler
+                            gercekCiro += r.gerceklesenCiro;
+                            // Genel toplam randevu adedine mevcut hizmetin randevu sayısını ekler
+                            toplamAdet += r.toplamRandevuSayisi;
+                            // Mevcut hizmetin tüm sütunlarını HTML <tr> satırı olarak ekler
+                            html += `<tr>
+                                <td class="fw-semibold">${r.hizmetAdi}</td>
+                                <td class="small text-muted">${r.klinikAdi}</td>
+                                <td class="text-end">${formatMoney(r.birimUcret)}</td>
+                                <td class="text-center fw-bold">${r.toplamRandevuSayisi}</td>
+                                <td class="text-center text-success">${r.tamamlananSayisi}</td>
+                                <td class="text-center text-primary">${r.onaylananSayisi}</td>
+                                <td class="text-center text-warning">${r.bekleyenSayisi}</td>
+                                <td class="text-end fw-bold">${formatMoney(r.toplamCiro)}</td>
+                                <td class="text-end text-success fw-semibold">${formatMoney(r.gerceklesenCiro)}</td>
+                            </tr>`;
+                        });
+
+                        // Alt toplam satırı: tüm hizmetlerin toplam adet, toplam ciro ve gerçekleşen ciro özetini ekler
+                        html += `<tr class="table-light fw-bold">
+                            <td colspan="3">GENEL TOPLAM</td>
+                            <td class="text-center">${toplamAdet}</td>
+                            <td colspan="3"></td>
+                            <td class="text-end">${formatMoney(toplamCiro)}</td>
+                            <td class="text-end text-success">${formatMoney(gercekCiro)}</td>
+                        </tr>`;
+
+                        // Oluşturulan tüm satırları tablo gövdesine basar
+                        $('#raporBody').html(html);
+                    })
+                    // API isteği başarısız olursa (ör. sunucu veya yetki hatası) hata mesajını tabloda gösterir
+                    .fail(function (xhr) {
+                        // Sunucu JSON yanıtında özel hata mesajı varsa onu, yoksa varsayılan metni alır
+                        const msg = xhr.responseJSON?.hata || 'Rapor yüklenemedi.';
+                        // Hata mesajını 9 sütunu kaplayan kırmızı metin satırı olarak gösterir
+                        $('#raporBody').html(`<tr><td colspan="9" class="text-center text-danger py-4">${msg}</td></tr>`);
+                    });
+            }
+
+            // "API'den Getir" butonuna tıklandığında tarih filtreli raporu çeker
+            $('#btnRaporFiltrele').on('click', loadReport);
+            // "Tümü" butonuna tıklandığında tarih alanlarını temizleyip tüm verileri yeniden çeker
+            $('#btnRaporSifirla').on('click', function () {
+                // Başlangıç tarihi alanını sıfırlar
+                $('#raporBaslangic').val('');
+                // Bitiş tarihi alanını sıfırlar
+                $('#raporBitis').val('');
+                // Filtresiz tüm raporu API'den yükler
+                loadReport();
+            });
+        });
+    </script>
+}

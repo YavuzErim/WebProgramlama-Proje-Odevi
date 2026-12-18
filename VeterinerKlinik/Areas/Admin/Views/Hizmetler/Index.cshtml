@@ -1,0 +1,76 @@
+@* Bu görünümün modelini Hizmet nesnelerinden oluşan liste olarak tanımlar *@
+@model List<Hizmet>
+@* Sayfa başlığını Hizmetler olarak ayarlar *@
+@{ ViewData["Title"] = "Hizmetler"; }
+
+@* Üst başlık, klinik filtresi ve yeni hizmet ekleme butonunu barındıran araç çubuğu *@
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    @* Sayfanın ana başlığı *@
+    <h1 class="h3 fw-bold mb-0">Hizmetler</h1>
+    @* Sağ taraftaki filtreleme ve yeni kayıt ekleme kontrolleri *@
+    <div class="d-flex gap-2">
+        @* Seçilen kliniğe göre hizmetleri GET sorgusuyla filtreleyen form *@
+        <form method="get" class="d-flex gap-2">
+            @* ViewBag.Klinikler ile doldurulan ve seçim değiştiğinde formu otomatik gönderen klinik açılır listesi *@
+            <select name="klinikId" asp-items="ViewBag.Klinikler" class="form-select" onchange="this.form.submit()">
+                @* Filtreyi temizleyip tüm kliniklerin hizmetlerini gösteren varsayılan seçenek *@
+                <option value="">Tüm Klinikler</option>
+            </select>
+        </form>
+        @* Yeni hizmet oluşturma ekranına (Hizmetler/Create) giden buton *@
+        <a asp-action="Create" class="btn btn-vet"><i class="bi bi-plus-lg me-1"></i>Yeni Hizmet</a>
+    </div>
+</div>
+
+@* Hizmetler tablosunu çevreleyen kart, gövde ve yatay kaydırılabilir tablo kapsayıcısı *@
+<div class="card"><div class="card-body p-0"><div class="table-responsive">
+    @* Hizmet kayıtlarını listeleyen Bootstrap tablosu *@
+    <table class="table table-hover align-middle mb-0">
+        @* Açık arka planlı tablo başlık satırı *@
+        <thead class="table-light">
+            <tr>
+                @* Hizmetin adı sütunu *@
+                <th>Hizmet Adı</th>
+                @* Hizmetin bağlı olduğu klinik sütunu *@
+                <th>Klinik</th>
+                @* Hizmet süresi sütunu *@
+                <th>Süre</th>
+                @* Hizmet ücreti sütunu *@
+                <th>Ücret</th>
+                @* Aktif/pasif durumu sütunu *@
+                <th>Durum</th>
+                @* Sağ hizalı işlem butonları sütunu *@
+                <th class="text-end">İşlemler</th>
+            </tr>
+        </thead>
+        @* Hizmet verilerinin listelendiği tablo gövdesi *@
+        <tbody>
+            @* Modeldeki her bir hizmet kaydı için satır oluşturur *@
+            @foreach (var h in Model)
+            {
+                @* Tek bir hizmete ait tablo satırı *@
+                <tr>
+                    @* Hizmet adını yarı kalın gösterir *@
+                    <td class="fw-semibold">@h.Ad</td>
+                    @* İlişkili kliniğin adını null güvenliği (?.) ile gösterir *@
+                    <td>@h.Klinik?.Ad</td>
+                    @* Hizmet süresini dakika cinsinden gösterir *@
+                    <td>@h.SureDakika dk</td>
+                    @* Hizmet ücretini iki ondalık basamaklı (N2) ve yeşil kalın metinle gösterir *@
+                    <td class="fw-bold text-success">@h.Ucret.ToString("N2") ₺</td>
+                    @* AktifMi durumuna göre yeşil Aktif veya gri Pasif rozeti basar *@
+                    <td><span class="badge @(h.AktifMi ? "bg-success" : "bg-secondary")">@(h.AktifMi ? "Aktif" : "Pasif")</span></td>
+                    @* Sağ hizalı detay, düzenle ve sil butonları *@
+                    <td class="text-end">
+                        @* Hizmet detay sayfasına (Details) ID ile gider *@
+                        <a asp-action="Details" asp-route-id="@h.Id" class="btn btn-sm btn-outline-vet">Detay</a>
+                        @* Hizmet düzenleme sayfasına (Edit) ID ile gider *@
+                        <a asp-action="Edit" asp-route-id="@h.Id" class="btn btn-sm btn-outline-secondary">Düzenle</a>
+                        @* Hizmet silme onay sayfasına (Delete) ID ile gider *@
+                        <a asp-action="Delete" asp-route-id="@h.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div></div></div>

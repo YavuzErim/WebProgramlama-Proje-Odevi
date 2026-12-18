@@ -1,0 +1,15 @@
+﻿@* ============================================================================
+   _ViewImports.cshtml — Tüm Razor görünümlerine otomatik eklenen using ve TagHelper tanımları
+   ============================================================================ *@
+@* Ana proje ad alanını (namespace) tüm View dosyalarının doğrudan kullanabilmesi için ekler *@
+@using VeterinerKlinik
+@* Veritabanı varlık modellerini (Klinik, Veteriner, Randevu vb.) görünümlerde erişilebilir kılar *@
+@using VeterinerKlinik.Models
+@* Veri aktarım nesnelerini (DTO sınıflarını) görünümlerde doğrudan kullanabilmek için ekler *@
+@using VeterinerKlinik.DTOs
+@* Görünüm modellerini (ViewModel sınıflarını) kısa adlarıyla kullanmak üzere ekler *@
+@using VeterinerKlinik.ViewModels
+@* Rol sabitleri ve güvenlik yardımcı sınıflarını (Roles vb.) görünümlerde erişilebilir yapar *@
+@using VeterinerKlinik.Security
+@* ASP.NET Core yerleşik TagHelper'larını (asp-controller, asp-action, asp-for vb.) tüm görünümlerde etkinleştirir *@
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers

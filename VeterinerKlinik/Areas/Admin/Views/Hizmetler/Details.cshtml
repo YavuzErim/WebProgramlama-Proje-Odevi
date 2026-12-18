@@ -1,0 +1,34 @@
+@* Tek bir Hizmet kaydının detaylarını göstermek için model tipini tanımlar *@
+@model Hizmet
+@* Tarayıcı başlığını Hizmet Detayı olarak ayarlar *@
+@{ ViewData["Title"] = "Hizmet Detayı"; }
+
+@* Hizmet bilgilerini gösteren 7 sütunluk kart, başlık (hizmet adı) ve gövde *@
+<div class="card col-lg-7"><div class="card-header bg-white fw-bold">@Model.Ad</div><div class="card-body">
+    @* Hizmet özelliklerini etiket-değer çiftleri olarak gösteren tanım listesi *@
+    <dl class="row">
+        @* Hizmetin verildiği kliniğin adı *@
+        <dt class="col-sm-4 text-muted">Klinik</dt><dd class="col-sm-8">@Model.Klinik?.Ad</dd>
+        @* Hizmetin dakika cinsinden süresi *@
+        <dt class="col-sm-4 text-muted">Süre</dt><dd class="col-sm-8">@Model.SureDakika dakika</dd>
+        @* Hizmet ücreti iki ondalıklı ve yeşil vurgulu biçimde *@
+        <dt class="col-sm-4 text-muted">Ücret</dt><dd class="col-sm-8 fw-bold text-success">@Model.Ucret.ToString("N2") ₺</dd>
+        @* Hizmet açıklaması; tanımlı değilse "-" gösterir *@
+        <dt class="col-sm-4 text-muted">Açıklama</dt><dd class="col-sm-8">@(Model.Aciklama ?? "-")</dd>
+        @* Bu hizmeti verebilen veteriner hekimlerin etiket başlığı *@
+        <dt class="col-sm-4 text-muted">Bu Hizmeti Veren Hekimler</dt>
+        @* İlişkili veteriner hekim rozetlerinin listelendiği alan *@
+        <dd class="col-sm-8">
+            @* Çoka-çok VeterinerHizmetler koleksiyonundaki her hekim için rozet basar *@
+            @foreach (var vh in Model.VeterinerHizmetler)
+            {
+                @* Veterinerin unvanı ve ad-soyadını rozet şeklinde gösterir *@
+                <span class="badge bg-light text-dark border me-1">@vh.Veteriner?.Unvan @vh.Veteriner?.AdSoyad</span>
+            }
+        </dd>
+    </dl>
+    @* Hizmeti düzenleme ekranına (Edit) yönlendiren buton *@
+    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-vet">Düzenle</a>
+    @* Hizmetler listesine (Index) geri dönen buton *@
+    <a asp-action="Index" class="btn btn-light border">Listeye Dön</a>
+</div></div>

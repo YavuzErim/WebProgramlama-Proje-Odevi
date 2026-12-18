@@ -1,0 +1,102 @@
+@* ============================================================================
+   Home/Klinikler.cshtml — Tüm veteriner kliniklerini, çalışma saatlerini ve aktif hizmet fiyatlarını listeler
+   ============================================================================ *@
+@* Controller'dan gelen Klinik varlık listesini sayfaya model olarak bağlar *@
+@model List<Klinik>
+@* Sayfa meta verilerini ayarlar *@
+@{
+    @* Tarayıcı sekme başlığını belirler *@
+    ViewData["Title"] = "Klinikler ve Hizmetler";
+}
+
+@* Sayfanın üst kısmındaki başlık şeridi ve hızlı randevu aksiyonu *@
+<div class="page-banner d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    @* Sol kısımda üst etiket, sayfa başlığı ve açıklama metni *@
+    <div>
+        @* Şubeler ve fiyat listesi üst rozeti *@
+        <span class="badge bg-white mb-2" style="color:var(--studio-violet);">ŞUBELERİMİZ &amp; FİYAT LİSTESİ</span>
+        @* Sayfa ana başlığı *@
+        <h1 class="h2 fw-bold mb-1">Kliniklerimiz &amp; Hizmetler</h1>
+        @* Sayfanın içeriğini özetleyen alt metin *@
+        <p class="text-muted mb-0">Çalışma saatleri, konum bilgileri ve şeffaf hizmet süre/ücretleri</p>
+    </div>
+    @* Kullanıcı giriş yapmışsa banner sağında Hemen Randevu Al düğmesini gösterir *@
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        @* RandevularController.Create aksiyonuna yönlendiren düğme *@
+        <a asp-controller="Randevular" asp-action="Create" class="btn btn-vet">
+            @* Takvim artı ikonu ve metni *@
+            <i class="bi bi-calendar2-plus me-1"></i>Hemen Randevu Al
+        </a>
+    }
+</div>
+
+@* Modeldeki her bir klinik şubesi için ayrı bir kart oluşturur *@
+@foreach (var klinik in Model)
+{
+    @* Tek bir kliniği ve ona bağlı hizmetleri kapsayan kart *@
+    <div class="card mb-4">
+        @* Lavanta pastel arka planlı klinik başlık alanı: ad, adres, telefon ve çalışma saatleri *@
+        <div class="card-header pastel-lavender py-3 px-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+            @* Klinik adı ve iletişim satırı *@
+            <div>
+                @* Hastane ikonu ve klinik adı *@
+                <h2 class="h4 fw-bold mb-1"><i class="bi bi-hospital-fill me-2" style="color:var(--studio-violet);"></i>@klinik.Ad</h2>
+                @* Klinik adresi ve telefon numarası *@
+                <div class="small" style="color:var(--studio-muted);">
+                    @* Konum ikonu ve adres metni *@
+                    <i class="bi bi-geo-alt-fill me-1" style="color:var(--studio-peach);"></i>@klinik.Adres &nbsp;&middot;&nbsp;
+                    @* Telefon ikonu ve telefon numarası *@
+                    <i class="bi bi-telephone-fill me-1" style="color:var(--studio-mint);"></i>@klinik.Telefon
+                </div>
+            </div>
+            @* Kliniğin günlük açılış ve kapanış saatlerini HH:mm formatında gösteren rozet *@
+            <span class="badge bg-white text-dark border px-3 py-2 fs-6 shadow-sm">
+                @* Saat ikonu ile açılış - kapanış saat aralığı *@
+                <i class="bi bi-clock-fill me-1" style="color:var(--studio-violet);"></i>@klinik.AcilisSaati.ToString("HH:mm") - @klinik.KapanisSaati.ToString("HH:mm")
+            </span>
+        </div>
+        @* Kliniğin açıklaması ve aktif hizmet kartlarının yer aldığı kart gövdesi *@
+        <div class="card-body p-4">
+            @* Klinik için girilmiş bir açıklama metni varsa paragraf olarak gösterir *@
+            @if (!string.IsNullOrWhiteSpace(klinik.Aciklama))
+            {
+                @* Klinik tanıtım metni *@
+                <p class="text-muted mb-3">@klinik.Aciklama</p>
+            }
+            @* Hizmetleri iki sütunlu duyarlı ızgarada listeleyen satır *@
+            <div class="row g-3">
+                @* Yalnızca aktif (AktifMi == true) hizmetleri alfabetik sırayla (OrderBy Ad) listeler *@
+                @foreach (var h in klinik.Hizmetler.Where(x => x.AktifMi).OrderBy(x => x.Ad))
+                {
+                    @* Her hizmet için yarım genişlikte (col-md-6) sütun *@
+                    <div class="col-md-6">
+                        @* Hover efektli beyaz hizmet kutusu *@
+                        <div class="p-3 rounded-4 border bg-white d-flex justify-content-between align-items-center gap-3 h-100 card-hover">
+                            @* Sol kısım: hizmet adı, açıklaması ve dakika süresi *@
+                            <div>
+                                @* Hizmet adı *@
+                                <div class="fw-bold">@h.Ad</div>
+                                @* Hizmet kısa açıklaması *@
+                                <div class="small text-muted mb-2">@h.Aciklama</div>
+                                @* Hizmet süresini dakika olarak gösteren nane yeşili rozet *@
+                                <span class="badge pastel-mint" style="color:var(--studio-mint);"><i class="bi bi-clock me-1"></i>@h.SureDakika dk</span>
+                            </div>
+                            @* Sağ kısım: fiyat hapı ve oturum açıksa hızlı randevu düğmesi *@
+                            <div class="text-end flex-shrink-0">
+                                @* Binlik ayırıcı formatlı hizmet ücreti *@
+                                <div class="pill-price mb-2">@h.Ucret.ToString("N0") ₺</div>
+                                @* Kullanıcı giriş yapmışsa seçili hizmet için doğrudan randevu alma bağlantısı sunar *@
+                                @if (User.Identity?.IsAuthenticated == true)
+                                {
+                                    @* hizmetId parametresini Randevular/Create aksiyonuna gönderen düğme *@
+                                    <a asp-controller="Randevular" asp-action="Create" asp-route-hizmetId="@h.Id" class="btn btn-sm btn-vet d-block">Randevu</a>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+}

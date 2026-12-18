@@ -1,0 +1,71 @@
+@* Tek bir randevunun detay ve durum yönetimi için model tipini RandevuDto olarak tanımlar *@
+@model RandevuDto
+@* Tarayıcı başlığını randevu numarasıyla dinamik olarak belirler *@
+@{ ViewData["Title"] = $"Randevu Yönetimi #{Model.Id}"; }
+
+@* Randevu ayrıntılarını ve durum güncelleme formunu içeren 8 sütunluk kart *@
+<div class="card col-lg-8">
+    @* Kart başlığı: sol tarafta randevu numarası, sağ tarafta mevcut durum rozeti *@
+    <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+        @* Randevu kimlik numarası *@
+        <span>Randevu #@Model.Id</span>
+        @* Randevunun mevcut Türkçe durum rozeti *@
+        <span class="badge bg-info text-dark">@Model.DurumMetni</span>
+    </div>
+    @* Randevu bilgileri ve durum değiştirme formunu barındıran kart gövdesi *@
+    <div class="card-body">
+        @* Randevu detaylarını etiket-değer satırları halinde gösteren tanım listesi *@
+        <dl class="row">
+            @* Evcil hayvanın adı ve türü *@
+            <dt class="col-sm-4 text-muted">Evcil Hayvan</dt><dd class="col-sm-8 fw-semibold">@Model.EvcilHayvanAdi (@Model.EvcilHayvanTuru)</dd>
+            @* Hayvan sahibinin adı *@
+            <dt class="col-sm-4 text-muted">Hayvan Sahibi</dt><dd class="col-sm-8">@Model.HayvanSahibiAdi</dd>
+            @* Klinik adı, hizmet adı ve dakika cinsinden hizmet süresi *@
+            <dt class="col-sm-4 text-muted">Klinik / Hizmet</dt><dd class="col-sm-8">@Model.KlinikAdi &middot; @Model.HizmetAdi (@Model.SureDakika dk)</dd>
+            @* Randevuya atanan veteriner hekim *@
+            <dt class="col-sm-4 text-muted">Veteriner Hekim</dt><dd class="col-sm-8">@Model.VeterinerTamAd</dd>
+            @* Randevunun tarih ve başlangıç-bitiş saat aralığı *@
+            <dt class="col-sm-4 text-muted">Tarih &amp; Saat</dt><dd class="col-sm-8">@Model.BaslangicZamani.ToString("dd.MM.yyyy HH:mm") - @Model.BitisZamani.ToString("HH:mm")</dd>
+            @* Randevu ücreti yeşil kalın metinle *@
+            <dt class="col-sm-4 text-muted">Ücret</dt><dd class="col-sm-8 fw-bold text-success">@Model.Ucret.ToString("N2") ₺</dd>
+            @* Hayvan sahibinin randevu alırken bıraktığı not; boşsa "-" gösterir *@
+            <dt class="col-sm-4 text-muted">Sahip Notu</dt><dd class="col-sm-8">@(Model.SahipNotu ?? "-")</dd>
+            @* Hekim veya admin tarafından eklenen muayene notu; boşsa "-" gösterir *@
+            <dt class="col-sm-4 text-muted">Muayene Notu</dt><dd class="col-sm-8">@(Model.MuayeneNotu ?? "-")</dd>
+        </dl>
+
+        @* Detay bilgileri ile durum güncelleme formunu ayıran yatay çizgi *@
+        <hr />
+        @* Randevu durumunu ve muayene notunu POST yöntemiyle DurumGuncelle aksiyonuna gönderen form *@
+        <form asp-action="DurumGuncelle" asp-route-id="@Model.Id" method="post">
+            @* Durum seçimi ve muayene notu girişini aynı satırda tutan ızgara *@
+            <div class="row g-3 mb-3">
+                @* Sol sütun (5/12): Yeni randevu durumu seçici *@
+                <div class="col-md-5">
+                    @* Durum seçici etiketi *@
+                    <label class="form-label fw-semibold">Durumu Değiştir</label>
+                    @* Yeni durumu seçmek için tüm RandevuDurumu değerlerini listeleyen açılır kutu *@
+                    <select name="yeniDurum" class="form-select">
+                        @* RandevuDurumu enum değerleri üzerinde döngü kurar *@
+                        @foreach (RandevuDurumu d in Enum.GetValues<RandevuDurumu>())
+                        {
+                            @* Mevcut durumla eşleşen seçeneği seçili (selected) olarak işaretler *@
+                            <option value="@d" selected="@(Model.Durum == d)">@RandevuService.DurumMetniGetir(d)</option>
+                        }
+                    </select>
+                </div>
+                @* Sağ sütun (7/12): Opsiyonel muayene notu alanı *@
+                <div class="col-md-7">
+                    @* Muayene notu etiketi *@
+                    <label class="form-label fw-semibold">Muayene Notu (Opsiyonel)</label>
+                    @* Mevcut muayene notuyla dolu gelen metin giriş kutusu *@
+                    <input type="text" name="muayeneNotu" value="@Model.MuayeneNotu" class="form-control" />
+                </div>
+            </div>
+            @* Yeni durum ve muayene notunu veritabanına kaydeden buton *@
+            <button type="submit" class="btn btn-vet">Durumu Kaydet</button>
+            @* Randevular listesine (Index) geri dönen bağlantı *@
+            <a asp-action="Index" class="btn btn-light border">Listeye Dön</a>
+        </form>
+    </div>
+</div>

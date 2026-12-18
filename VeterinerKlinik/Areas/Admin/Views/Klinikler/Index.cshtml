@@ -1,0 +1,65 @@
+@* Bu görünümün modelini Klinik nesnelerinden oluşan liste olarak tanımlar *@
+@model List<Klinik>
+@* Sayfa başlığını ViewData sözlüğüne atar *@
+@{ ViewData["Title"] = "Klinikler"; }
+
+@* Üst başlık ve yeni klinik ekleme butonunu içeren esnek satır *@
+<div class="d-flex justify-content-between align-items-center mb-4">
+    @* Sayfa başlığı *@
+    <h1 class="h3 fw-bold mb-0">Klinikler</h1>
+    @* Yeni klinik oluşturma formuna (Klinikler/Create) yönlendiren buton *@
+    <a asp-action="Create" class="btn btn-vet"><i class="bi bi-plus-lg me-1"></i>Yeni Klinik</a>
+</div>
+
+@* Klinik listesi tablosunu saran kart, gövde ve duyarlı tablo kapsayıcıları *@
+<div class="card"><div class="card-body p-0"><div class="table-responsive">
+    @* Klinik kayıtlarını listeleyen Bootstrap tablosu *@
+    <table class="table table-hover align-middle mb-0">
+        @* Açık gri arka planlı tablo başlık satırı *@
+        <thead class="table-light">
+            <tr>
+                @* Klinik adı sütunu *@
+                <th>Ad</th>
+                @* Klinik telefon numarası sütunu *@
+                <th>Telefon</th>
+                @* Açılış ve kapanış saatleri sütunu *@
+                <th>Çalışma Saatleri</th>
+                @* Kliniğe bağlı hizmet ve veteriner sayıları sütunu *@
+                <th>Hizmet / Hekim</th>
+                @* Kliniğin aktif/pasif durumu sütunu *@
+                <th>Durum</th>
+                @* Sağ hizalı detay, düzenle ve sil işlemleri sütunu *@
+                <th class="text-end">İşlemler</th>
+            </tr>
+        </thead>
+        @* Klinik kayıtlarının listelendiği tablo gövdesi *@
+        <tbody>
+            @* Modeldeki her bir klinik kaydı için tablo satırı oluşturur *@
+            @foreach (var k in Model)
+            {
+                @* Tek bir kliniğin bilgilerini içeren satır *@
+                <tr>
+                    @* Klinik adını yarı kalın (semibold) olarak gösterir *@
+                    <td class="fw-semibold">@k.Ad</td>
+                    @* Kliniğin iletişim telefonunu gösterir *@
+                    <td>@k.Telefon</td>
+                    @* Açılış ve kapanış saatlerini SS:dd formatında aralık olarak yazar *@
+                    <td>@k.AcilisSaati.ToString("HH:mm") - @k.KapanisSaati.ToString("HH:mm")</td>
+                    @* Kliniğe tanımlı toplam hizmet ve veteriner hekim adetlerini gösterir *@
+                    <td>@k.Hizmetler.Count / @k.Veterinerler.Count</td>
+                    @* Kliniğin AktifMi değerine göre yeşil (Aktif) veya gri (Pasif) rozet gösterir *@
+                    <td><span class="badge @(k.AktifMi ? "bg-success" : "bg-secondary")">@(k.AktifMi ? "Aktif" : "Pasif")</span></td>
+                    @* Sağ hizalı CRUD işlem butonları hücresi *@
+                    <td class="text-end">
+                        @* Kliniğin detay sayfasına (Details) ID parametresiyle gider *@
+                        <a asp-action="Details" asp-route-id="@k.Id" class="btn btn-sm btn-outline-vet">Detay</a>
+                        @* Kliniği düzenleme sayfasına (Edit) ID parametresiyle gider *@
+                        <a asp-action="Edit" asp-route-id="@k.Id" class="btn btn-sm btn-outline-secondary">Düzenle</a>
+                        @* Kliniği silme onay sayfasına (Delete) ID parametresiyle gider *@
+                        <a asp-action="Delete" asp-route-id="@k.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div></div></div>

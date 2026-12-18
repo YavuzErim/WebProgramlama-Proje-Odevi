@@ -1,0 +1,20 @@
+@* ============================================================================
+   Account/AccessDenied.cshtml — Yetkisiz erişim (HTTP 403) durumlarında gösterilen uyarı sayfası
+   ============================================================================ *@
+@* Sayfa başlığı ayarı *@
+@{
+    @* Tarayıcı sekmesinde "Erişim Reddedildi" başlığını gösterir *@
+    ViewData["Title"] = "Erişim Reddedildi";
+}
+
+@* Ortalanmış yetkisiz erişim bilgilendirme kutusu *@
+<div class="text-center py-5">
+    @* Erişim engeli olduğunu vurgulayan büyük kırmızı kilitli kalkan ikonu *@
+    <i class="bi bi-shield-lock-fill text-danger display-1"></i>
+    @* 403 yetki hatası başlığı *@
+    <h1 class="h3 fw-bold mt-3">Erişim Yetkiniz Bulunmamaktadır (403)</h1>
+    @* Kullanıcının bu kaynak üzerinde işlem yapma yetkisi olmadığını belirten açıklama *@
+    <p class="text-muted">Bu sayfayı veya kaydı görüntüleme/düzenleme yetkiniz yok.</p>
+    @* Kullanıcıyı güvenli şekilde ana sayfaya döndüren düğme *@
+    <a asp-controller="Home" asp-action="Index" class="btn btn-vet mt-2">Ana Sayfaya Dön</a>
+</div>

@@ -1,0 +1,131 @@
+@* ============================================================================
+   Account/Register.cshtml — Yeni hayvan sahibi üyelik kayıt ekranı
+   ============================================================================ *@
+@* AdSoyad, Email, Telefon, Password ve ConfirmPassword alanlarını taşıyan modeli bağlar *@
+@model RegisterViewModel
+@* Sayfa başlığı ayarı *@
+@{
+    @* Tarayıcı sekme başlığını "Üye Ol" olarak belirler *@
+    ViewData["Title"] = "Üye Ol";
+}
+
+@* Kayıt kartını yatayda ortalayan Bootstrap satırı *@
+<div class="row justify-content-center py-3">
+    @* Büyük ekranlarda 10 sütun genişliğinde kart alanı *@
+    <div class="col-lg-10">
+        @* Sol tanıtım ve sağ form panelinden oluşan yuvarlatılmış kart *@
+        <div class="card overflow-hidden">
+            @* İç sütunlar arasında boşluksuz iki panelli düzen *@
+            <div class="row g-0">
+                @* Sol panel: ücretsiz üyelik avantajlarını özetleyen gradyan sütun *@
+                <div class="col-md-5 auth-split-art p-4 p-lg-5 d-flex flex-column justify-content-between">
+                    @* Üst rozet, başlık ve özellik madde listesi *@
+                    <div>
+                        @* Ücretsiz Üyelik rozeti *@
+                        <span class="badge bg-white text-dark mb-3">Ücretsiz Üyelik</span>
+                        @* Kayıt tanıtım başlığı *@
+                        <h2 class="h3 fw-bold mb-3">Minik Dostlarınız İçin Dijital Sağlık Karnesi</h2>
+                        @* Üyelikle kazanılan özellikleri onay ikonlarıyla sıralayan liste *@
+                        <ul class="small list-unstyled d-flex flex-column gap-2 opacity-90">
+                            @* Çoklu evcil hayvan profili özelliği *@
+                            <li><i class="bi bi-check-circle-fill me-2"></i>Birden fazla evcil hayvan profili</li>
+                            @* Aşı hatırlatma takvimi özelliği *@
+                            <li><i class="bi bi-check-circle-fill me-2"></i>Yaklaşan aşı hatırlatma takvimi</li>
+                            @* Çakışmasız randevu özelliği *@
+                            <li><i class="bi bi-check-circle-fill me-2"></i>Çakışmasız anlık randevu seçimi</li>
+                            @* Kişisel MCP yapay zekâ bağlantısı özelliği *@
+                            <li><i class="bi bi-check-circle-fill me-2"></i>Kişisel MCP yapay zekâ bağlantısı</li>
+                        </ul>
+                    </div>
+                    @* Sol panel alt marka imzası *@
+                    <div class="small opacity-75">PatiDost Veteriner Stüdyosu</div>
+                </div>
+
+                @* Sağ panel: yeni kullanıcı kayıt bilgilerinin girildiği form sütunu *@
+                <div class="col-md-7 p-4 p-lg-5 bg-white">
+                    @* Form ana başlığı *@
+                    <h1 class="h3 fw-bold mb-1">Yeni Üyelik Oluştur</h1>
+                    @* Kısa teşvik edici alt başlık *@
+                    <p class="text-muted small mb-4">Bir dakikadan kısa sürede kaydolun</p>
+
+                    @* AccountController.Register aksiyonuna CSRF korumalı POST isteği gönderen form *@
+                    <form asp-action="Register" method="post">
+                        @* Identity kaynaklı genel kayıt hatalarını (ör. mevcut e-posta) gösteren özet kutu *@
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+
+                        @* Ad ve Soyad giriş alanı *@
+                        <div class="mb-3">
+                            @* AdSoyad özelliği etiketi *@
+                            <label asp-for="AdSoyad" class="form-label fw-semibold"></label>
+                            @* Kullanıcının adını ve soyadını gireceği metin kutusu *@
+                            <input asp-for="AdSoyad" class="form-control" placeholder="Adınız Soyadınız" />
+                            @* AdSoyad doğrulama hata mesajı *@
+                            <span asp-validation-for="AdSoyad" class="text-danger small"></span>
+                        </div>
+
+                        @* E-posta ve Telefon alanlarını yan yana konumlandıran satır *@
+                        <div class="row g-3 mb-3">
+                            @* Sol sütun: E-posta girişi *@
+                            <div class="col-md-7">
+                                @* Email özelliği etiketi *@
+                                <label asp-for="Email" class="form-label fw-semibold"></label>
+                                @* E-posta giriş kutusu *@
+                                <input asp-for="Email" class="form-control" placeholder="ornek@email.com" />
+                                @* Email doğrulama hata mesajı *@
+                                <span asp-validation-for="Email" class="text-danger small"></span>
+                            </div>
+                            @* Sağ sütun: Telefon numarası girişi *@
+                            <div class="col-md-5">
+                                @* Telefon özelliği etiketi *@
+                                <label asp-for="Telefon" class="form-label fw-semibold"></label>
+                                @* Telefon numarası giriş kutusu *@
+                                <input asp-for="Telefon" class="form-control" placeholder="05XX XXX XX XX" />
+                                @* Telefon doğrulama hata mesajı *@
+                                <span asp-validation-for="Telefon" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        @* Şifre ve Şifre Tekrar alanlarını eşit genişlikte yan yana koyan satır *@
+                        <div class="row g-3 mb-4">
+                            @* Sol sütun: Şifre girişi *@
+                            <div class="col-md-6">
+                                @* Password özelliği etiketi *@
+                                <label asp-for="Password" class="form-label fw-semibold"></label>
+                                @* Maskeli şifre giriş kutusu *@
+                                <input asp-for="Password" class="form-control" />
+                                @* Şifre politikası doğrulama hatası *@
+                                <span asp-validation-for="Password" class="text-danger small"></span>
+                            </div>
+                            @* Sağ sütun: Şifre doğrulama (tekrar) girişi *@
+                            <div class="col-md-6">
+                                @* ConfirmPassword özelliği etiketi *@
+                                <label asp-for="ConfirmPassword" class="form-label fw-semibold"></label>
+                                @* Maskeli şifre tekrar giriş kutusu *@
+                                <input asp-for="ConfirmPassword" class="form-control" />
+                                @* Şifre eşleşme doğrulama hatası *@
+                                <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        @* Tam genişlikte Üyeliği Tamamla gönderme düğmesi *@
+                        <button type="submit" class="btn btn-vet w-100 py-2">
+                            @* Yıldız ikonu ve düğme metni *@
+                            <i class="bi bi-stars me-2"></i>Üyeliği Tamamla
+                        </button>
+                    </form>
+
+                    @* Mevcut hesabı olan kullanıcıları giriş ekranına yönlendiren alt bağlantı *@
+                    <div class="text-center small mt-4 pt-3 border-top">
+                        Zaten hesabınız var mı? <a asp-action="Login" class="fw-bold text-decoration-none" style="color:var(--studio-violet);">Giriş Yap &rarr;</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* İstemci tarafı jQuery doğrulama betiklerini Layout'taki Scripts alanına ekler *@
+@section Scripts {
+    @* Form alanlarını anlık doğrulayan betik kısmi görünümü *@
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,111 @@
+@* Yeni veteriner ekleme formu için model tipini VeterinerFormViewModel olarak tanımlar *@
+@model VeterinerFormViewModel
+@* Tarayıcı başlığını Yeni Veteriner Hekim olarak ayarlar *@
+@{ ViewData["Title"] = "Yeni Veteriner Hekim"; }
+
+@* Formu saran 8 sütunluk kart, başlık ve gövde kapsayıcıları *@
+<div class="card col-lg-8"><div class="card-header bg-white fw-bold">Yeni Veteriner Hekim Ekle</div><div class="card-body">
+    @* Form verilerini HTTP POST yöntemiyle Create aksiyonuna gönderir *@
+    <form asp-action="Create" method="post">
+        @* Sadece model geneline ait doğrulama hatalarını özetler *@
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+        @* Unvan ve Ad Soyad alanlarını aynı satırda 4-8 oranında böler *@
+        <div class="row g-3 mb-3">
+            @* Sol sütun (4/12): Hekim unvanı (Ör. Vet. Hek., Uzm. Dr.) *@
+            <div class="col-md-4">
+                @* Unvan özelliği etiketi *@
+                <label asp-for="Unvan" class="form-label fw-semibold"></label>
+                @* Unvan metin giriş kutusu *@
+                <input asp-for="Unvan" class="form-control" />
+                @* Unvan doğrulama hatası gösterici *@
+                <span asp-validation-for="Unvan" class="text-danger small"></span>
+            </div>
+            @* Sağ sütun (8/12): Hekimin adı ve soyadı *@
+            <div class="col-md-8">
+                @* AdSoyad özelliği etiketi *@
+                <label asp-for="AdSoyad" class="form-label fw-semibold"></label>
+                @* AdSoyad metin giriş kutusu *@
+                <input asp-for="AdSoyad" class="form-control" />
+                @* AdSoyad doğrulama hatası gösterici *@
+                <span asp-validation-for="AdSoyad" class="text-danger small"></span>
+            </div>
+        </div>
+        @* Klinik seçimi ve isteğe bağlı kullanıcı hesabı bağlama satırı *@
+        <div class="row g-3 mb-3">
+            @* Sol sütun: Hekimin çalışacağı klinik seçimi *@
+            <div class="col-md-6">
+                @* KlinikId etiketi *@
+                <label asp-for="KlinikId" class="form-label fw-semibold"></label>
+                @* Model.Klinikler listesinden doldurulan klinik açılır kutusu *@
+                <select asp-for="KlinikId" asp-items="Model.Klinikler" class="form-select"></select>
+                @* KlinikId doğrulama hatası *@
+                <span asp-validation-for="KlinikId" class="text-danger small"></span>
+            </div>
+            @* Sağ sütun: Hekime bağlanacak sistem kullanıcı hesabı seçimi *@
+            <div class="col-md-6">
+                @* UserId etiketi *@
+                <label asp-for="UserId" class="form-label fw-semibold"></label>
+                @* Model.Kullanicilar listesinden doldurulan opsiyonel kullanıcı seçim kutusu *@
+                <select asp-for="UserId" asp-items="Model.Kullanicilar" class="form-select">
+                    @* Herhangi bir kullanıcı hesabına bağlanmak istenmediğinde seçilecek boş seçenek *@
+                    <option value="">Hesap bağlanmadı</option>
+                </select>
+            </div>
+        </div>
+        @* Uzmanlık alanı metin girişi grubu *@
+        <div class="mb-3">
+            @* UzmanlikAlani etiketi *@
+            <label asp-for="UzmanlikAlani" class="form-label fw-semibold"></label>
+            @* Örnek yer tutuculu uzmanlık alanı metin kutusu *@
+            <input asp-for="UzmanlikAlani" class="form-control" placeholder="Ör. Küçük Hayvan, Cerrahi, Dermatoloji" />
+            @* UzmanlikAlani doğrulama hatası *@
+            <span asp-validation-for="UzmanlikAlani" class="text-danger small"></span>
+        </div>
+        @* Hekim biyografisi çok satırlı metin alanı grubu *@
+        <div class="mb-3">
+            @* Biyografi etiketi *@
+            <label asp-for="Biyografi" class="form-label fw-semibold"></label>
+            @* 3 satırlık biyografi metin alanı *@
+            <textarea asp-for="Biyografi" class="form-control" rows="3"></textarea>
+        </div>
+        @* Hekimin verebileceği hizmetleri çoklu onay kutusuyla (checkbox) seçme bölümü *@
+        <div class="mb-3">
+            @* Hizmet seçim bölümü başlığı *@
+            <label class="form-label fw-semibold">Verebildiği Hizmetler</label>
+            @* Checkbox listesini çevreleyen kenarlıklı açık gri kutu *@
+            <div class="border rounded p-3 bg-light">
+                @* Hizmet onay kutularını iki sütunlu ızgarada dizen satır *@
+                <div class="row g-2">
+                    @* Sistemdeki tüm hizmetler (Model.TumHizmetler) üzerinde döngü kurar *@
+                    @foreach (var h in Model.TumHizmetler)
+                    {
+                        @* Her hizmet için yarım genişlikli sütun *@
+                        <div class="col-md-6">
+                            @* Bootstrap checkbox kapsayıcısı *@
+                            <div class="form-check">
+                                @* Hizmet ID'sini SeciliHizmetIds dizisine ekleyen ve önceden seçiliyse işaretli gelen onay kutusu *@
+                                <input class="form-check-input" type="checkbox" name="SeciliHizmetIds" value="@h.Id" id="h_@h.Id"
+                                       @(Model.SeciliHizmetIds.Contains(h.Id) ? "checked" : null) />
+                                @* Hizmet adını ve ait olduğu kliniği gösteren checkbox etiketi *@
+                                <label class="form-check-label small" for="h_@h.Id">@h.Ad (@h.Klinik?.Ad)</label>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+        @* Hekimin aktif görevde olup olmadığını belirleyen onay kutusu *@
+        <div class="form-check mb-3">
+            @* AktifMi checkbox'ı *@
+            <input asp-for="AktifMi" class="form-check-input" />
+            @* AktifMi etiketi *@
+            <label asp-for="AktifMi" class="form-check-label"></label>
+        </div>
+        @* Yeni veteriner kaydını oluşturan kaydet butonu *@
+        <button type="submit" class="btn btn-vet">Kaydet</button>
+        @* İşlemi iptal edip listeye dönen bağlantı *@
+        <a asp-action="Index" class="btn btn-light border">İptal</a>
+    </form>
+</div></div>
+@* İstemci taraflı doğrulama betiklerini Layout Scripts bölümüne dahil eder *@
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -1,0 +1,187 @@
+@* Bu sayfanın modelinin AsiKaydi nesnelerinden oluşan bir liste olduğunu belirtir *@
+@model List<AsiKaydi>
+@* Sayfa başlığı ve aşı takvimi özet istatistiklerini hesaplayan Razor kod bloğu *@
+@{
+    @* Layout ve tarayıcı sekmesi için sayfa başlığını belirler *@
+    ViewData["Title"] = "Aşı Takvimi";
+    @* Bugünün tarihini DateOnly tipine çevirerek sonraki doz karşılaştırmalarına hazırlar *@
+    var bugun = DateOnly.FromDateTime(DateTime.Today);
+    @* Sonraki doz tarihi bugünden önce olan (gecikmiş) aşı kayıtlarının sayısını hesaplar *@
+    var gecikmisSayisi = Model.Count(a => a.SonrakiDozTarihi.HasValue && a.SonrakiDozTarihi.Value < bugun);
+    @* Sonraki doz tarihi bugün ile önümüzdeki 30 gün arasında olan yaklaşan aşıların sayısını hesaplar *@
+    var yaklasanSayisi = Model.Count(a => a.SonrakiDozTarihi.HasValue && a.SonrakiDozTarihi.Value >= bugun && a.SonrakiDozTarihi.Value.DayNumber - bugun.DayNumber <= 30);
+}
+
+@* Sayfanın üst banner bölümü: başlık, hayvan filtreleme formu ve yeni aşı kaydı butonu *@
+<div class="page-banner d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    @* Sol taraf: kategori rozeti, ana başlık ve açıklama *@
+    <div>
+        @* Koruyucu hekimlik bölümü rozeti *@
+        <span class="badge bg-white mb-2" style="color:var(--studio-mint);">KORUYUCU HEKİMLİK</span>
+        @* Sayfanın ana başlığı *@
+        <h1 class="h2 fw-bold mb-1">Aşı Kayıtları ve Takvimi</h1>
+        @* Sayfanın amacını açıklayan alt metin *@
+        <p class="text-muted mb-0">Evcil hayvanlarınızın geçmiş dozları ve yaklaşan aşı hatırlatmaları</p>
+    </div>
+    @* Sağ taraf: evcil hayvana göre filtreleme ve yeni aşı ekleme bağlantısı *@
+    <div class="d-flex flex-wrap gap-2">
+        @* Seçilen hayvanId parametresini GET ile göndererek listeyi filtreleyen form *@
+        <form method="get" class="d-flex gap-2">
+            @* ViewBag.Hayvanlar listesinden dolan ve değiştiğinde formu otomatik gönderen açılır liste *@
+            <select name="hayvanId" asp-items="ViewBag.Hayvanlar" class="form-select" onchange="this.form.submit()">
+                @* Filtreyi temizleyip tüm hayvanların aşılarını gösteren varsayılan seçenek *@
+                <option value="">Tüm Dostlarım</option>
+            </select>
+        </form>
+        @* Yeni aşı kaydı oluşturma sayfasına (Asilar/Create) yönlendiren buton *@
+        <a asp-action="Create" class="btn btn-vet">
+            @* Artı ikonu ve buton metni *@
+            <i class="bi bi-plus-lg me-1"></i>Yeni Aşı Kaydı
+        </a>
+    </div>
+</div>
+
+@* Üst özet istatistik kartları: toplam, 30 gün içinde yaklaşan ve gecikmiş doz sayıları *@
+<div class="row g-3 mb-4">
+    @* Toplam aşı kaydı kartı sütunu *@
+    <div class="col-md-4">
+        @* Lavanta pastel arka planlı özet kartı *@
+        <div class="card pastel-lavender border-0"><div class="card-body py-3 px-4 d-flex justify-content-between align-items-center">
+            @* Kart başlığı ve modeldeki toplam kayıt sayısı *@
+            <div><div class="small text-muted">Toplam Aşı Kaydı</div><div class="h3 fw-bold mb-0">@Model.Count</div></div>
+            @* Beyaz yuvarlak içinde kalkan onay ikonu *@
+            <span class="icon-bubble bg-white icon-bubble-violet"><i class="bi bi-shield-fill-check"></i></span>
+        </div></div>
+    </div>
+    @* 30 gün içinde yaklaşan dozlar kartı sütunu *@
+    <div class="col-md-4">
+        @* Sarı/tereyağı pastel arka planlı özet kartı *@
+        <div class="card pastel-butter border-0"><div class="card-body py-3 px-4 d-flex justify-content-between align-items-center">
+            @* Kart başlığı ve hesaplanan yaklaşan doz sayısı *@
+            <div><div class="small text-muted">30 Gün İçinde Yaklaşan</div><div class="h3 fw-bold mb-0">@yaklasanSayisi</div></div>
+            @* Beyaz yuvarlak içinde zil/hatırlatma ikonu *@
+            <span class="icon-bubble bg-white icon-bubble-butter"><i class="bi bi-bell-fill"></i></span>
+        </div></div>
+    </div>
+    @* Gecikmiş dozlar kartı sütunu *@
+    <div class="col-md-4">
+        @* Şeftali pastel arka planlı uyarı özet kartı *@
+        <div class="card pastel-peach border-0"><div class="card-body py-3 px-4 d-flex justify-content-between align-items-center">
+            @* Kart başlığı ve hesaplanan gecikmiş doz sayısı *@
+            <div><div class="small text-muted">Gecikmiş Doz</div><div class="h3 fw-bold mb-0">@gecikmisSayisi</div></div>
+            @* Beyaz yuvarlak içinde ünlem uyarı ikonu *@
+            <span class="icon-bubble bg-white icon-bubble-peach"><i class="bi bi-exclamation-circle-fill"></i></span>
+        </div></div>
+    </div>
+</div>
+
+@* Aşı kayıtları tablosunu veya boş durum mesajını saran ana kart *@
+<div class="card">
+    @* Tablonun kenarlara tam oturması için iç boşluksuz kart gövdesi *@
+    <div class="card-body p-0">
+        @* Listelenecek hiç aşı kaydı yoksa boş durum ekranını gösterir *@
+        @if (!Model.Any())
+        {
+            @* Ortalanmış boş durum bildirim alanı *@
+            <div class="text-center py-5 text-muted">
+                @* Büyük aşı kalkanı simgesi *@
+                <i class="bi bi-shield-plus display-5"></i>
+                @* Kayıt bulunmadığını bildiren açıklama *@
+                <p class="mt-2 mb-3">Henüz aşı kaydı bulunmuyor.</p>
+                @* İlk aşı kaydını ekleme sayfasına yönlendiren buton *@
+                <a asp-action="Create" class="btn btn-vet btn-sm">Aşı Kaydı Ekle</a>
+            </div>
+        }
+        else
+        {
+            @* Mobil ekranlarda yatay kaydırmayı sağlayan tablo kapsayıcısı *@
+            <div class="table-responsive">
+                @* Aşı kayıtlarını satır satır gösteren tablo *@
+                <table class="table table-hover align-middle mb-0">
+                    @* Tablo başlık satırı *@
+                    <thead>
+                        <tr>
+                            @* Evcil hayvan adı sütunu *@
+                            <th>Evcil Hayvan</th>
+                            @* Aşı adı sütunu *@
+                            <th>Aşı Adı</th>
+                            @* Aşının uygulandığı tarih sütunu *@
+                            <th>Yapıldığı Tarih</th>
+                            @* Sonraki doz tarihi sütunu *@
+                            <th>Sonraki Doz</th>
+                            @* Hesaplanan zaman durumu rozeti sütunu *@
+                            <th>Durum</th>
+                            @* Uygulayan veteriner adı sütunu *@
+                            <th>Veteriner</th>
+                            @* Sağa hizalı işlem butonları sütunu *@
+                            <th class="text-end">İşlemler</th>
+                        </tr>
+                    </thead>
+                    @* Tablo veri satırları *@
+                    <tbody>
+                        @* Modeldeki her bir aşı kaydı için durum hesaplar ve satır üretir *@
+                        @foreach (var asi in Model)
+                        {
+                            @* Sonraki doz yoksa kullanılacak varsayılan mor rozet stili *@
+                            var badgeStyle = "background:#f1ecff;color:#6c4cf6;";
+                            @* Sonraki doz belirtilmemişse gösterilecek varsayılan durum metni *@
+                            var durumText = "Tamamlandı";
+                            @* Sonraki doz tarihi tanımlıysa bugüne göre kalan gün sayısını değerlendirir *@
+                            if (asi.SonrakiDozTarihi.HasValue)
+                            {
+                                @* Sonraki doz tarihine kaç gün kaldığını (negatifse kaç gün geçtiğini) hesaplar *@
+                                var kalan = asi.SonrakiDozTarihi.Value.DayNumber - bugun.DayNumber;
+                                @* Tarih geçmişse kırmızı gecikmiş rozeti ayarlar *@
+                                if (kalan < 0)
+                                {
+                                    @* Kırmızı uyarı rozet renkleri *@
+                                    badgeStyle = "background:#ffe4e6;color:#e11d48;";
+                                    @* Geciken gün sayısını mutlak değerle metne yazar *@
+                                    durumText = $"Gecikmiş ({Math.Abs(kalan)} gün)";
+                                }
+                                else if (kalan <= 30)
+                                {
+                                    @* 30 gün veya daha az kaldıysa sarı yaklaşan rozet renklerini ayarlar *@
+                                    badgeStyle = "background:#fff7df;color:#b45309;";
+                                    @* Kalan gün sayısını yaklaşan etiketiyle yazar *@
+                                    durumText = $"Yaklaşıyor ({kalan} gün)";
+                                }
+                                else
+                                {
+                                    @* 30 günden fazla süre varsa yeşil planlı rozet renklerini ayarlar *@
+                                    badgeStyle = "background:#e6faf6;color:#0f766e;";
+                                    @* Kalan gün sayısını planlı etiketiyle yazar *@
+                                    durumText = $"Planlı ({kalan} gün)";
+                                }
+                            }
+                            @* Tek bir aşı kaydına ait tablo satırı *@
+                            <tr>
+                                @* İlişkili evcil hayvanın adını kalın yazıyla gösterir *@
+                                <td class="fw-bold">@asi.EvcilHayvan?.Ad</td>
+                                @* Aşının adını gösterir *@
+                                <td>@asi.AsiAdi</td>
+                                @* Aşının yapıldığı tarihi gün.ay.yıl formatında yazar *@
+                                <td>@asi.YapildigiTarih.ToString("dd.MM.yyyy")</td>
+                                @* Sonraki doz tarihi varsa formatlar, yoksa tire (-) gösterir *@
+                                <td>@(asi.SonrakiDozTarihi?.ToString("dd.MM.yyyy") ?? "-")</td>
+                                @* Dinamik renkli ve metinli durum rozetini gösterir *@
+                                <td><span class="badge" style="@badgeStyle">@durumText</span></td>
+                                @* Uygulayan veteriner adı varsa gösterir, yoksa tire (-) yazar *@
+                                <td class="small text-muted">@(asi.VeterinerAdi ?? "-")</td>
+                                @* Detay, Düzenle ve Sil işlem butonları *@
+                                <td class="text-end">
+                                    @* Aşı kaydı detay sayfasına yönlendiren buton *@
+                                    <a asp-action="Details" asp-route-id="@asi.Id" class="btn btn-sm btn-outline-vet">Detay</a>
+                                    @* Aşı kaydı düzenleme sayfasına yönlendiren buton *@
+                                    <a asp-action="Edit" asp-route-id="@asi.Id" class="btn btn-sm btn-light border">Düzenle</a>
+                                    @* Aşı kaydı silme onay sayfasına yönlendiren buton *@
+                                    <a asp-action="Delete" asp-route-id="@asi.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

@@ -1,0 +1,112 @@
+@* Bu görünümün modelini RandevuDto nesnelerinden oluşan liste olarak tanımlar *@
+@model List<RandevuDto>
+@* Sayfa başlığını ve aktif durum filtresini hazırlayan Razor kod bloğu *@
+@{
+    // Tarayıcı başlığını Randevular olarak ayarlar
+    ViewData["Title"] = "Randevular";
+    // ViewBag üzerinden gelen seçili randevu durumu filtresini nullable enum olarak okur
+    var seciliDurum = ViewBag.SeciliDurum as RandevuDurumu?;
+}
+
+@* Üst başlık ve durum/hekim filtreleme formunu içeren araç çubuğu *@
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    @* Sayfanın ana başlığı *@
+    <h1 class="h3 fw-bold mb-0">Tüm Randevular</h1>
+    @* Randevuları durum ve hekime göre GET parametreleriyle filtreleyen form *@
+    <form method="get" class="d-flex flex-wrap gap-2">
+        @* Randevu durumuna göre filtreleme yapan açılır liste *@
+        <select name="durum" class="form-select form-select-sm" style="width:auto;">
+            @* Durum filtresi uygulamadan tüm durumları gösteren varsayılan seçenek *@
+            <option value="">Tüm Durumlar</option>
+            @* RandevuDurumu enum'undaki tüm olası değerler için seçenek oluşturur *@
+            @foreach (RandevuDurumu d in Enum.GetValues<RandevuDurumu>())
+            {
+                @* Enum değerini Türkçe metinle gösterir ve aktif filtreyle eşleşiyorsa seçili işaretler *@
+                <option value="@d" selected="@(seciliDurum == d)">@RandevuService.DurumMetniGetir(d)</option>
+            }
+        </select>
+        @* ViewBag.Veterinerler listesinden doldurulan veteriner hekim filtresi *@
+        <select name="veterinerId" asp-items="ViewBag.Veterinerler" class="form-select form-select-sm" style="width:auto;">
+            @* Tüm hekimlerin randevularını göstermek için boş seçenek *@
+            <option value="">Tüm Hekimler</option>
+        </select>
+        @* Seçilen filtreleri uygulamak için formu gönderen buton *@
+        <button type="submit" class="btn btn-sm btn-vet">Filtrele</button>
+        @* Tüm filtre parametrelerini sıfırlayıp tam listeye dönen bağlantı *@
+        <a asp-action="Index" class="btn btn-sm btn-light border">Temizle</a>
+    </form>
+</div>
+
+@* Randevu tablosunu saran kart, gövde ve duyarlı tablo kapsayıcısı *@
+<div class="card"><div class="card-body p-0"><div class="table-responsive">
+    @* Tüm randevuları listeleyen Bootstrap tablosu *@
+    <table class="table table-hover align-middle mb-0">
+        @* Açık zeminli tablo başlık satırı *@
+        <thead class="table-light">
+            <tr>
+                @* Randevu tarihi ve saat aralığı sütunu *@
+                <th>Tarih &amp; Saat</th>
+                @* Evcil hayvan ve sahibi sütunu *@
+                <th>Hayvan / Sahibi</th>
+                @* Alınacak hizmet sütunu *@
+                <th>Hizmet</th>
+                @* İlgili veteriner hekim sütunu *@
+                <th>Hekim</th>
+                @* Hizmet ücreti sütunu *@
+                <th>Ücret</th>
+                @* Renkli durum rozeti sütunu *@
+                <th>Durum</th>
+                @* Sağ hizalı yönet ve sil işlemleri sütunu *@
+                <th class="text-end">İşlemler</th>
+            </tr>
+        </thead>
+        @* Randevu satırlarının listelendiği tablo gövdesi *@
+        <tbody>
+            @* Modeldeki her bir randevu DTO'su için satır oluşturur *@
+            @foreach (var r in Model)
+            {
+                // Randevunun mevcut durumuna göre uygun Bootstrap rozet renk sınıfını belirler
+                var badge = r.Durum switch
+                {
+                    // Onay bekleyen randevular için sarı rozet
+                    RandevuDurumu.Bekliyor => "bg-warning text-dark",
+                    // Onaylanan randevular için mavi rozet
+                    RandevuDurumu.Onaylandi => "bg-primary",
+                    // Tamamlanan randevular için yeşil rozet
+                    RandevuDurumu.Tamamlandi => "bg-success",
+                    // Reddedilen randevular için kırmızı rozet
+                    RandevuDurumu.Reddedildi => "bg-danger",
+                    // İptal edilen veya diğer durumlar için gri rozet
+                    _ => "bg-secondary"
+                };
+                @* Tek bir randevuya ait tablo satırı *@
+                <tr>
+                    @* Randevu tarihi ve başlangıç-bitiş saat aralığı hücresi *@
+                    <td>
+                        @* Randevu tarihini gün.ay.yıl formatında yarı kalın yazar *@
+                        <div class="fw-semibold">@r.BaslangicZamani.ToString("dd.MM.yyyy")</div>
+                        @* Başlangıç ve bitiş saatlerini küçük sönük metinle yazar *@
+                        <div class="small text-muted">@r.BaslangicZamani.ToString("HH:mm")-@r.BitisZamani.ToString("HH:mm")</div>
+                    </td>
+                    @* Evcil hayvan adını kalın, hayvan sahibinin adını alt satırda küçük metinle gösterir *@
+                    <td><strong>@r.EvcilHayvanAdi</strong><div class="small text-muted">@r.HayvanSahibiAdi</div></td>
+                    @* Seçilen hizmet adını gösterir *@
+                    <td>@r.HizmetAdi</td>
+                    @* Veteriner hekimin unvanlı tam adını gösterir *@
+                    <td>@r.VeterinerTamAd</td>
+                    @* Randevu ücretini iki ondalıklı TL biçiminde gösterir *@
+                    <td>@r.Ucret.ToString("N2") ₺</td>
+                    @* Yukarıda hesaplanan renk sınıfıyla randevunun Türkçe durum metnini rozet olarak gösterir *@
+                    <td><span class="badge @badge">@r.DurumMetni</span></td>
+                    @* Sağ hizalı detay/yönetim ve silme butonları *@
+                    <td class="text-end">
+                        @* Randevu durumunu güncelleme ve detay inceleme sayfasına (Details) gider *@
+                        <a asp-action="Details" asp-route-id="@r.Id" class="btn btn-sm btn-outline-vet">Yönet</a>
+                        @* Randevu silme onay sayfasına (Delete) gider *@
+                        <a asp-action="Delete" asp-route-id="@r.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div></div></div>

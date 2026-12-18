@@ -1,0 +1,80 @@
+﻿/* ============================================================================
+   _Layout.cshtml.css — _Layout.cshtml görünümüne izole (CSS Isolation) olarak uygulanan stiller
+   ============================================================================ */
+/* Please see documentation at https://learn.microsoft.com/aspnet/core/client-side/bundling-and-minification
+for details on configuring this project to bundle and minify static web assets. */
+
+/* Navbar marka bağlantısının dar alanlarda satır kırabilmesini ve ortalanmasını sağlar */
+a.navbar-brand {
+  /* Uzun marka metinlerinin tek satıra taşmak yerine alt satıra geçmesine izin verir */
+  white-space: normal;
+  /* Marka metnini yatayda ortalar */
+  text-align: center;
+  /* Çok uzun kesintisiz kelimelerin taşmaması için her karakterden kırılabilmesini sağlar */
+  word-break: break-all;
+}
+
+/* Layout kapsamındaki standart bağlantılar için varsayılan mavi metin rengini belirler */
+a {
+  /* Bağlantı metin rengi */
+  color: #0077cc;
+}
+
+/* Birincil (primary) Bootstrap düğmesinin renk ve kenarlık tanımı */
+.btn-primary {
+  /* Düğme metin rengini beyaz yapar */
+  color: #fff;
+  /* Düğme arka planını koyu mavi tonunda ayarlar */
+  background-color: #1b6ec2;
+  /* Düğme kenarlığını arka planla uyumlu mavi tonunda ayarlar */
+  border-color: #1861ac;
+}
+
+/* Hap (pills) menülerde aktif veya açık açılır menüye sahip bağlantıların görünümü */
+.nav-pills .nav-link.active, .nav-pills .show > .nav-link {
+  /* Aktif menü öğesi metin rengini beyaz yapar */
+  color: #fff;
+  /* Aktif menü öğesi arka plan rengi */
+  background-color: #1b6ec2;
+  /* Aktif menü öğesi kenarlık rengi */
+  border-color: #1861ac;
+}
+
+/* Üst kenarda ince gri ayırıcı çizgi oluşturan yardımcı sınıf */
+.border-top {
+  /* 1 piksel kalınlığında açık gri üst kenarlık */
+  border-top: 1px solid #e5e5e5;
+}
+/* Alt kenarda ince gri ayırıcı çizgi oluşturan yardımcı sınıf */
+.border-bottom {
+  /* 1 piksel kalınlığında açık gri alt kenarlık */
+  border-bottom: 1px solid #e5e5e5;
+}
+
+/* Bileşenlere hafif derinlik katan yumuşak kutu gölgesi sınıfı */
+.box-shadow {
+  /* Düşük opaklıklı siyah tonunda hafif alt gölge */
+  box-shadow: 0 .25rem .75rem rgba(0, 0, 0, .05);
+}
+
+/* Çerez/gizlilik politikası onay düğmesi için yazı boyutu ve satır yüksekliği ayarı */
+button.accept-policy {
+  /* Temel gövde yazı boyutunu (1rem) kullanır */
+  font-size: 1rem;
+  /* Satır yüksekliğini üst elemandan devralır */
+  line-height: inherit;
+}
+
+/* Sayfa tabanına sabitlenen klasik altbilgi (footer) yerleşim kuralı */
+.footer {
+  /* Altbilgiyi konumlandırılmış üst kapsayıcıya göre sabitler */
+  position: absolute;
+  /* Altbilgiyi en alt kenara (0px) yapıştırır */
+  bottom: 0;
+  /* Altbilginin sayfa genişliğinin tamamını kaplamasını sağlar */
+  width: 100%;
+  /* Altbilgi metninin alt satıra taşmasını engeller */
+  white-space: nowrap;
+  /* Altbilgi içeriğini 60px yükseklik içinde dikeyde ortalar */
+  line-height: 60px;
+}

@@ -1,0 +1,25 @@
+@* Bu görünümün modelini tek bir Klinik nesnesi olarak tanımlar *@
+@model Klinik
+@* Tarayıcı sekmesi başlığını Klinik Detayı olarak ayarlar *@
+@{ ViewData["Title"] = "Klinik Detayı"; }
+
+@* Klinik bilgilerini gösteren kart, üst başlık (klinik adı) ve kart gövdesi *@
+<div class="card"><div class="card-header bg-white fw-bold">@Model.Ad</div><div class="card-body">
+    @* Etiket-değer çiftlerini iki sütunlu ızgarada gösteren tanım listesi *@
+    <dl class="row">
+        @* Kliniğin açık adres bilgisi satırı *@
+        <dt class="col-sm-3 text-muted">Adres</dt><dd class="col-sm-9">@Model.Adres</dd>
+        @* Kliniğin telefon numarası satırı *@
+        <dt class="col-sm-3 text-muted">Telefon</dt><dd class="col-sm-9">@Model.Telefon</dd>
+        @* Kliniğin e-posta adresi; boşsa "-" gösterir *@
+        <dt class="col-sm-3 text-muted">E-Posta</dt><dd class="col-sm-9">@(Model.Eposta ?? "-")</dd>
+        @* Açılış ve kapanış saatlerini saat:dakika biçiminde gösteren satır *@
+        <dt class="col-sm-3 text-muted">Çalışma Saatleri</dt><dd class="col-sm-9">@Model.AcilisSaati.ToString("HH:mm") - @Model.KapanisSaati.ToString("HH:mm")</dd>
+        @* Klinik açıklaması; boşsa "-" gösterir *@
+        <dt class="col-sm-3 text-muted">Açıklama</dt><dd class="col-sm-9">@(Model.Aciklama ?? "-")</dd>
+    </dl>
+    @* Görüntülenen kliniği düzenleme ekranına (Edit) yönlendiren buton *@
+    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-vet">Düzenle</a>
+    @* Klinik listesine (Index) geri dönen buton *@
+    <a asp-action="Index" class="btn btn-light border">Listeye Dön</a>
+</div></div>

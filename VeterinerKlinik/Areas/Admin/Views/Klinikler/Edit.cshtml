@@ -1,0 +1,91 @@
+@* Mevcut kliniği düzenleme formu için model tipini Klinik olarak belirler *@
+@model Klinik
+@* Tarayıcı başlığını Klinik Düzenle olarak ayarlar *@
+@{ ViewData["Title"] = "Klinik Düzenle"; }
+
+@* Düzenleme formunu kapsayan 8 sütunluk kart, başlık ve gövde *@
+<div class="card col-lg-8"><div class="card-header bg-white fw-bold">Klinik Düzenle</div><div class="card-body">
+    @* Güncellenen klinik bilgilerini POST yöntemiyle Edit aksiyonuna gönderir *@
+    <form asp-action="Edit" method="post">
+        @* Güncellenecek klinik kaydının birincil anahtarını (Id) gizli alanda taşır *@
+        <input type="hidden" asp-for="Id" />
+        @* Sadece model düzeyindeki doğrulama hatalarını gösterir *@
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+        @* Klinik adı düzenleme alanı *@
+        <div class="mb-3">
+            @* Ad özelliği etiketi *@
+            <label asp-for="Ad" class="form-label fw-semibold"></label>
+            @* Mevcut klinik adıyla dolu gelen metin kutusu *@
+            <input asp-for="Ad" class="form-control" />
+            @* Ad alanı doğrulama hatası *@
+            <span asp-validation-for="Ad" class="text-danger small"></span>
+        </div>
+        @* Klinik adresi düzenleme alanı *@
+        <div class="mb-3">
+            @* Adres özelliği etiketi *@
+            <label asp-for="Adres" class="form-label fw-semibold"></label>
+            @* Mevcut adresle dolu gelen metin kutusu *@
+            <input asp-for="Adres" class="form-control" />
+            @* Adres alanı doğrulama hatası *@
+            <span asp-validation-for="Adres" class="text-danger small"></span>
+        </div>
+        @* Telefon ve E-posta düzenleme alanlarını iki sütunda hizalayan satır *@
+        <div class="row g-3 mb-3">
+            @* Sol sütun: Telefon alanı *@
+            <div class="col-md-6">
+                @* Telefon etiketi *@
+                <label asp-for="Telefon" class="form-label fw-semibold"></label>
+                @* Telefon metin kutusu *@
+                <input asp-for="Telefon" class="form-control" />
+                @* Telefon doğrulama hatası *@
+                <span asp-validation-for="Telefon" class="text-danger small"></span>
+            </div>
+            @* Sağ sütun: E-posta alanı *@
+            <div class="col-md-6">
+                @* Eposta etiketi *@
+                <label asp-for="Eposta" class="form-label fw-semibold"></label>
+                @* E-posta metin kutusu *@
+                <input asp-for="Eposta" class="form-control" />
+                @* E-posta doğrulama hatası *@
+                <span asp-validation-for="Eposta" class="text-danger small"></span>
+            </div>
+        </div>
+        @* Açılış ve kapanış saatlerini yan yana düzenleme satırı *@
+        <div class="row g-3 mb-3">
+            @* Sol sütun: Açılış saati *@
+            <div class="col-md-6">
+                @* AcilisSaati etiketi *@
+                <label asp-for="AcilisSaati" class="form-label fw-semibold"></label>
+                @* Saat türünde giriş alanı *@
+                <input asp-for="AcilisSaati" type="time" class="form-control" />
+            </div>
+            @* Sağ sütun: Kapanış saati *@
+            <div class="col-md-6">
+                @* KapanisSaati etiketi *@
+                <label asp-for="KapanisSaati" class="form-label fw-semibold"></label>
+                @* Saat türünde giriş alanı *@
+                <input asp-for="KapanisSaati" type="time" class="form-control" />
+            </div>
+        </div>
+        @* Klinik açıklaması düzenleme alanı *@
+        <div class="mb-3">
+            @* Aciklama etiketi *@
+            <label asp-for="Aciklama" class="form-label fw-semibold"></label>
+            @* Çok satırlı açıklama alanı *@
+            <textarea asp-for="Aciklama" class="form-control" rows="3"></textarea>
+        </div>
+        @* Kliniğin aktif/pasif durumunu değiştirme onay kutusu *@
+        <div class="form-check mb-3">
+            @* AktifMi onay kutusu *@
+            <input asp-for="AktifMi" class="form-check-input" />
+            @* AktifMi etiketi *@
+            <label asp-for="AktifMi" class="form-check-label"></label>
+        </div>
+        @* Değişiklikleri kaydeden güncelleme butonu *@
+        <button type="submit" class="btn btn-vet">Güncelle</button>
+        @* Değişiklik yapmadan klinik listesine dönen buton *@
+        <a asp-action="Index" class="btn btn-light border">İptal</a>
+    </form>
+</div></div>
+@* İstemci taraflı form doğrulama betiklerini sayfaya ekler *@
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

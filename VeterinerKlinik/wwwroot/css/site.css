@@ -1,0 +1,875 @@
+/* ============================================================================
+   site.css — PatiDost Stüdyo Vet Uygulamasının Özel Tasarım Sistemi ve Tema Stilleri
+   ============================================================================ */
+
+/* Uygulama genelinde kullanılan renk paleti, köşe yuvarlaklığı ve gölge CSS değişkenleri */
+:root {
+  /* Sayfa ana arka planı için çok açık lavanta tonu */
+  --studio-bg: #fbf8ff;
+  /* Kart ve panellerin temel beyaz yüzey rengi */
+  --studio-surface: #ffffff;
+  /* Başlıklar ve ana metinler için koyu patlıcan/mürekkep tonu */
+  --studio-ink: #231942;
+  /* İkincil ve yardımcı açıklamalar için soluk mor-gri metin rengi */
+  --studio-muted: #675d87;
+  /* Kartlar, menüler ve tablolar için yumuşak lavanta kenarlık rengi */
+  --studio-border: #ebe4fb;
+
+  /* Ana marka rengi (canlı stüdyo moru) */
+  --studio-violet: #6c4cf6;
+  /* Hover ve odaklanma durumları için daha koyu mor tonu */
+  --studio-violet-dark: #5433e6;
+  /* Rozet ve vurgular için çok açık pastel lavanta arka planı */
+  --studio-violet-soft: #f1ecff;
+
+  /* İkincil vurgu rengi (sıcak şeftali/mercan) */
+  --studio-peach: #ff7a59;
+  /* Şeftali temalı kart ve rozetler için pastel şeftali arka planı */
+  --studio-peach-soft: #fff0e8;
+
+  /* Sağlık, onay ve süre vurguları için nane yeşili */
+  --studio-mint: #1fb8a6;
+  /* Nane yeşili rozetler için pastel arka plan */
+  --studio-mint-soft: #e6faf6;
+
+  /* Uyarı ve bekleyen durum vurguları için sıcak kehribar/tereyağı sarısı */
+  --studio-butter: #f59e0b;
+  /* Tek seferlik token ve uyarı kutuları için pastel sarı arka plan */
+  --studio-butter-soft: #fff7df;
+
+  /* Dekoratif çeşitlilik için canlı pembe vurgu rengi */
+  --studio-pink: #ec4899;
+  /* Kart başlıkları için açık pastel pembe arka plan */
+  --studio-pink-soft: #fcebf5;
+
+  /* Hero ve MCP vitrini gibi büyük bloklar için ekstra yuvarlak köşe yarıçapı */
+  --radius-xl: 1.75rem;
+  /* Kartlar ve sayfa başlık bantları için büyük köşe yarıçapı */
+  --radius-lg: 1.25rem;
+  /* Form alanları ve uyarı kutuları için orta köşe yarıçapı */
+  --radius-md: 0.9rem;
+  /* Kartlar ve paneller için yumuşak mor alt tonlu gölge */
+  --shadow-soft: 0 12px 32px -8px rgba(72, 49, 145, 0.10);
+  /* Üzerine gelinen (hover) kartlar için belirginleştirilmiş derin gölge */
+  --shadow-hover: 0 20px 40px -10px rgba(108, 76, 246, 0.20);
+}
+
+/* Tüm sayfanın temel yazı tipi, metin rengi, arka plan rengi ve tam ekran yükseklik ayarı */
+html, body {
+  /* Gövde metinleri için modern Plus Jakarta Sans yazı tipi ve sistem yedekleri */
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  /* Varsayılan metin rengini tema mürekkep rengine bağlar */
+  color: var(--studio-ink);
+  /* Varsayılan sayfa arka plan rengini belirler */
+  background-color: var(--studio-bg);
+  /* Kısa içerikli sayfalarda bile arka planın tüm ekran yüksekliğini kaplamasını sağlar */
+  min-height: 100vh;
+}
+
+/* Altbilginin daima en altta kalması için flex sütun düzeni ve çok katmanlı pastel radyal arka plan */
+body {
+  /* Sayfa bölümlerini (header, main, footer) dikey esnek düzende sıralar */
+  display: flex;
+  /* Flex eksenini yukarıdan aşağıya ayarlar */
+  flex-direction: column;
+  /* Köşelerden yumuşak lavanta, şeftali ve nane ışık parıltıları veren radyal gradyanlar */
+  background-image:
+    radial-gradient(circle at 8% 12%, rgba(232, 221, 255, 0.72) 0%, transparent 36%),
+    radial-gradient(circle at 92% 8%, rgba(255, 224, 206, 0.75) 0%, transparent 34%),
+    radial-gradient(circle at 84% 86%, rgba(226, 250, 244, 0.65) 0%, transparent 34%);
+  /* Sayfa kaydırılırken arka plan ışık efektlerinin sabit kalmasını sağlar */
+  background-attachment: fixed;
+}
+
+/* Tüm başlık etiketleri ve .font-display sınıfı için yuvarlak hatlı Fredoka yazı tipi */
+h1, h2, h3, h4, h5, .font-display {
+  /* Sıcak ve dostane görünüm veren Fredoka başlık yazı tipi */
+  font-family: 'Fredoka', 'Plus Jakarta Sans', sans-serif;
+  /* Başlık harf aralığını hafifçe sıkılaştırarak daha dengeli görünüm sağlar */
+  letter-spacing: -0.01em;
+  /* Başlık rengini koyu tema mürekkep tonuna sabitler */
+  color: var(--studio-ink);
+}
+
+/* Floating Studio Pill Navbar */
+/* Sayfa kaydırıldıkça üstten 0.85rem boşlukla havada asılı kalan yapışkan navigasyon sarmalayıcısı */
+.studio-nav-wrap {
+  /* Kaydırma sırasında üst kenara yapışmasını sağlar */
+  position: sticky;
+  /* Üst kenardan hafif boşluk bırakarak "yüzen hap" hissini verir */
+  top: 0.85rem;
+  /* Diğer sayfa içeriklerinin üzerinde kalması için yüksek katman önceliği */
+  z-index: 1030;
+  /* Küçük ekranlarda yanlardan nefes payı bırakır */
+  padding: 0 1rem;
+}
+
+/* Buzlu cam (glassmorphism) efektli, tam yuvarlatılmış stüdyo navigasyon çubuğu */
+.navbar-studio {
+  /* Hafif saydam beyaz arka plan */
+  background: rgba(255, 255, 255, 0.86);
+  /* Arka plandaki renkleri yumuşatan buzlu cam bulanıklık filtresi */
+  backdrop-filter: blur(16px);
+  /* Safari/WebKit tarayıcıları için buzlu cam öneki */
+  -webkit-backdrop-filter: blur(16px);
+  /* Tema kenarlık renginde belirgin 2px çerçeve */
+  border: 2px solid var(--studio-border);
+  /* Hap (pill) görünümü için tam yuvarlak köşe yarıçapı */
+  border-radius: 999px;
+  /* Yüzen menü derinliğini artıran yumuşak gölge */
+  box-shadow: 0 10px 30px -10px rgba(72, 49, 145, 0.14);
+  /* İç dolgu boşlukları */
+  padding: 0.55rem 1.25rem;
+}
+
+/* Tablet ve mobil ekranlarda (992px altı) açılır menünün düzgün görünmesi için köşe yuvarlaklığını azaltır */
+@media (max-width: 991.98px) {
+  /* Mobil kırılımında hap şekli yerine 1.5rem yuvarlak dikdörtgen çerçeve kullanır */
+  .navbar-studio {
+    /* Dikey açılan menü içeriğine uygun köşe yarıçapı */
+    border-radius: 1.5rem;
+  }
+}
+
+/* Üst menüdeki pati logosunu çevreleyen mor-şeftali gradyanlı kare-yuvarlak rozet */
+.brand-badge {
+  /* Rozet genişliği */
+  width: 42px;
+  /* Rozet yüksekliği */
+  height: 42px;
+  /* Yumuşak kare köşe yarıçapı */
+  border-radius: 14px;
+  /* Mordan şeftaliye çapraz arka plan geçişi */
+  background: linear-gradient(135deg, var(--studio-violet) 0%, var(--studio-peach) 100%);
+  /* İçindeki pati SVG'sinin rengini beyaz yapar */
+  color: #fff;
+  /* İçindeki ikonu satır içi esnek kutuda ortalamak için */
+  display: inline-flex;
+  /* Dikey ortalama */
+  align-items: center;
+  /* Yatay ortalama */
+  justify-content: center;
+  /* Mor tonlu renkli alt gölge */
+  box-shadow: 0 8px 18px -4px rgba(108, 76, 246, 0.45);
+  /* Hover animasyonunda yaylı (bouncy) büyüme/dönme geçişi */
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Marka bağlantısının üzerine gelindiğinde pati rozetini hafifçe döndürüp büyütür */
+.navbar-brand:hover .brand-badge {
+  /* -8 derece sola eğim ve %8 ölçek artışı */
+  transform: rotate(-8deg) scale(1.08);
+}
+
+/* Stüdyo navigasyon çubuğundaki standart menü bağlantılarının stili */
+.navbar-studio .nav-link {
+  /* Bootstrap varsayılan rengini ezerek soluk mor-gri tema rengini uygular */
+  color: var(--studio-muted) !important;
+  /* Orta-kalın yazı ağırlığı */
+  font-weight: 600;
+  /* Dengeli menü yazı boyutu */
+  font-size: 0.92rem;
+  /* Hover ve aktif arka planın hap şeklinde görünmesi için yuvarlak köşe */
+  border-radius: 999px;
+  /* Bağlantı iç boşlukları */
+  padding: 0.5rem 0.95rem !important;
+  /* Renk ve arka plan değişimlerinde yumuşak geçiş */
+  transition: all 0.18s ease;
+}
+
+/* Menü bağlantısının üzerine gelindiğinde veya site.js tarafından .active eklendiğinde uygulanan vurgu */
+.navbar-studio .nav-link:hover,
+.navbar-studio .nav-link.active {
+  /* Yazı rengini canlı stüdyo moruna çevirir */
+  color: var(--studio-violet) !important;
+  /* Arka plana pastel lavanta vurgusu ekler */
+  background-color: var(--studio-violet-soft);
+}
+
+/* Admin paneli bağlantısı için koyu mor gradyanlı özel rol hapı */
+.nav-pill-role {
+  /* Koyu patlıcan tonlarında gradyan arka plan */
+  background: linear-gradient(135deg, #231942 0%, #3d2c72 100%) !important;
+  /* Beyaz metin rengi */
+  color: #fff !important;
+  /* Koyu mor alt gölge */
+  box-shadow: 0 6px 14px -4px rgba(35, 25, 66, 0.35);
+}
+
+/* Admin rol hapının üzerine gelindiğinde hafifçe yukarı kalkmasını sağlar */
+.nav-pill-role:hover {
+  /* 1 piksel yukarı yükselme efekti */
+  transform: translateY(-1px);
+  /* Hover durumunda metin renginin beyaz kalmasını korur */
+  color: #fff !important;
+}
+
+/* Veteriner Hekim Paneli bağlantısı için sıcak şeftali-turuncu gradyanlı özel hap */
+.nav-pill-vet {
+  /* Şeftaliden açık turuncuya gradyan arka plan */
+  background: linear-gradient(135deg, var(--studio-peach) 0%, #ff9966 100%) !important;
+  /* Beyaz metin rengi */
+  color: #fff !important;
+  /* Şeftali tonlu yumuşak gölge */
+  box-shadow: 0 6px 14px -4px rgba(255, 122, 89, 0.4);
+}
+
+/* Hekim paneli hapının üzerine gelindiğinde beyaz metni koruyup hafifçe yükseltir */
+.nav-pill-vet:hover {
+  /* Beyaz yazı rengini sabit tutar */
+  color: #fff !important;
+  /* 1 piksel yukarı yükselme efekti */
+  transform: translateY(-1px);
+}
+
+/* Studio Hero */
+/* Ana sayfa üst karşılama alanının pastel gradyanlı ve yuvarlatılmış ana kutusu */
+.studio-hero {
+  /* İçindeki ::before ve ::after ışık dairelerini konumlandırmak için referans */
+  position: relative;
+  /* Taşan dekoratif daireleri kart sınırları içinde kırpar */
+  overflow: hidden;
+  /* Ekstra büyük köşe yuvarlaklığı */
+  border-radius: var(--radius-xl);
+  /* Lavanta, şeftali ve tereyağı pastel geçişli arka plan */
+  background: linear-gradient(135deg, #f3ecff 0%, #fff0e6 55%, #fff8e2 100%);
+  /* Keskin beyaz dış çerçeve */
+  border: 2px solid #ffffff;
+  /* Yumuşak derinlik gölgesi */
+  box-shadow: var(--shadow-soft);
+  /* Geniş iç dolgu boşlukları */
+  padding: 3rem 2.75rem;
+}
+
+/* Hero kutusunun sağ üst köşesine yumuşak mor ışık halkası ekleyen sözde eleman */
+.studio-hero::before {
+  /* Sözde elemanı görünür kılar */
+  content: "";
+  /* Hero kutusuna göre mutlak konumlandırma */
+  position: absolute;
+  /* Daire genişliği */
+  width: 340px;
+  /* Daire yüksekliği */
+  height: 340px;
+  /* Tam yuvarlak şekil */
+  border-radius: 50%;
+  /* Merkezden dışa şeffaflaşan mor radyal parıltı */
+  background: radial-gradient(circle, rgba(108, 76, 246, 0.15) 0%, transparent 70%);
+  /* Sağ üst köşeden kısmen taşacak şekilde konum */
+  top: -110px;
+  /* Sağ ofset */
+  right: -70px;
+  /* Fare tıklamalarını engellememesi için etkileşim dışı bırakır */
+  pointer-events: none;
+}
+
+/* Hero kutusunun sol alt köşesine yumuşak şeftali ışık halkası ekleyen sözde eleman */
+.studio-hero::after {
+  /* Sözde elemanı görünür kılar */
+  content: "";
+  /* Hero kutusuna göre mutlak konumlandırma */
+  position: absolute;
+  /* Daire genişliği */
+  width: 260px;
+  /* Daire yüksekliği */
+  height: 260px;
+  /* Tam yuvarlak şekil */
+  border-radius: 50%;
+  /* Merkezden dışa şeffaflaşan şeftali radyal parıltı */
+  background: radial-gradient(circle, rgba(255, 122, 89, 0.16) 0%, transparent 70%);
+  /* Sol alt köşeden kısmen taşacak şekilde konum */
+  bottom: -90px;
+  /* Sol ofset */
+  left: -60px;
+  /* Fare etkileşimlerini geçirgen bırakır */
+  pointer-events: none;
+}
+
+/* Hero ana başlığının üstündeki beyaz hap şeklindeki slogan etiketi */
+.hero-eyebrow {
+  /* İkon ve metni tek satırda hizalar */
+  display: inline-flex;
+  /* Dikey ortalama */
+  align-items: center;
+  /* İkon ve metin arası boşluk */
+  gap: 0.45rem;
+  /* Beyaz arka plan */
+  background: #ffffff;
+  /* Mor vurgu yazı rengi */
+  color: var(--studio-violet);
+  /* İnce açık mor çerçeve */
+  border: 1.5px solid #e6dcff;
+  /* Tam yuvarlak hap kenarları */
+  border-radius: 999px;
+  /* İç dolgu */
+  padding: 0.45rem 1rem;
+  /* Kalın metin */
+  font-weight: 700;
+  /* Küçük ve okunaklı yazı boyutu */
+  font-size: 0.84rem;
+  /* Mor alt tonlu hafif gölge */
+  box-shadow: 0 6px 16px -6px rgba(108, 76, 246, 0.22);
+}
+
+/* Hero sağ sütunundaki SVG illüstrasyonu çevreleyen buzlu cam kart */
+.hero-art-card {
+  /* İç konumlandırma referansı */
+  position: relative;
+  /* Yarı saydam beyaz yüzey */
+  background: rgba(255, 255, 255, 0.85);
+  /* Arka planı hafifçe bulanıklaştıran cam efekti */
+  backdrop-filter: blur(12px);
+  /* Beyaz çerçeve */
+  border: 2px solid #ffffff;
+  /* Yumuşak yuvarlatılmış köşeler */
+  border-radius: 1.6rem;
+  /* İç boşluk */
+  padding: 1.5rem;
+  /* Kartı öne çıkaran derin gölge */
+  box-shadow: 0 20px 44px -12px rgba(72, 49, 145, 0.16);
+}
+
+/* Hero altındaki canlı klinik/hekim/hizmet sayacı çipleri (hafif salınım animasyonlu) */
+.floating-chip {
+  /* İkon ve sayıyı yan yana hizalar */
+  display: inline-flex;
+  /* Dikey ortalama */
+  align-items: center;
+  /* Öğeler arası boşluk */
+  gap: 0.45rem;
+  /* Beyaz arka plan */
+  background: #ffffff;
+  /* Tema kenarlığı */
+  border: 1.5px solid var(--studio-border);
+  /* Hap görünümü */
+  border-radius: 999px;
+  /* Kompakt iç dolgu */
+  padding: 0.4rem 0.85rem;
+  /* Küçük etiket yazı boyutu */
+  font-size: 0.8rem;
+  /* Kalın yazı stili */
+  font-weight: 700;
+  /* Koyu metin rengi */
+  color: var(--studio-ink);
+  /* Hafif alt gölge */
+  box-shadow: 0 8px 18px -6px rgba(35, 25, 66, 0.12);
+  /* 4.5 saniyede bir sonsuz yumuşak yukarı-aşağı süzülme animasyonu */
+  animation: floatGentle 4.5s ease-in-out infinite;
+}
+
+/* Yüzen çiplerin yukarı-aşağı yumuşak süzülme hareketini tanımlayan animasyon karesi */
+@keyframes floatGentle {
+  /* Başlangıç ve bitişte normal konumda durur */
+  0%, 100% { transform: translateY(0px); }
+  /* Animasyonun ortasında 5 piksel yukarı yükselir */
+  50% { transform: translateY(-5px); }
+}
+
+/* Buttons */
+/* Tüm Bootstrap düğmelerini stüdyo temasına uygun hap biçimli ve animasyonlu hale getirir */
+.btn {
+  /* Tam yuvarlak hap kenarlar */
+  border-radius: 999px;
+  /* Kalın ve belirgin düğme metni */
+  font-weight: 700;
+  /* Dengeli dikey/yatay iç dolgu */
+  padding: 0.55rem 1.25rem;
+  /* Yükselme, gölge ve arka plan değişimlerinde yumuşak geçiş */
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s ease, background-color 0.18s ease;
+}
+
+/* Küçük boy (.btn-sm) düğmeler için daha kompakt dolgu ve yazı boyutu */
+.btn-sm {
+  /* Daraltılmış iç boşluk */
+  padding: 0.38rem 0.9rem;
+  /* Küçük yazı boyutu */
+  font-size: 0.84rem;
+}
+
+/* Uygulamanın birincil mor gradyanlı ana eylem düğmesi */
+.btn-vet {
+  /* Stüdyo morundan açık mora çapraz gradyan */
+  background: linear-gradient(135deg, var(--studio-violet) 0%, #8364ff 100%);
+  /* Varsayılan kenarlığı kaldırır */
+  border: none;
+  /* Beyaz düğme metni */
+  color: #ffffff;
+  /* Mor parıltılı alt gölge */
+  box-shadow: 0 10px 20px -6px rgba(108, 76, 246, 0.5);
+}
+
+/* Ana mor düğmenin üzerine gelindiğinde veya odaklanıldığında rengini koyulaştırıp yukarı kaldırır */
+.btn-vet:hover, .btn-vet:focus {
+  /* Daha koyu mor tonlarına geçişli arka plan */
+  background: linear-gradient(135deg, var(--studio-violet-dark) 0%, var(--studio-violet) 100%);
+  /* Metin rengini beyaz tutar */
+  color: #ffffff;
+  /* 2 piksel yukarı yükselme efekti */
+  transform: translateY(-2px);
+  /* Genişletilmiş hover gölgesi */
+  box-shadow: 0 14px 24px -6px rgba(108, 76, 246, 0.55);
+}
+
+/* İkincil vurgulu eylemler için şeftali-turuncu gradyanlı düğme */
+.btn-peach {
+  /* Şeftaliden açık somon tonuna gradyan */
+  background: linear-gradient(135deg, var(--studio-peach) 0%, #ff9770 100%);
+  /* Kenarlıksız tasarım */
+  border: none;
+  /* Beyaz yazı rengi */
+  color: #ffffff;
+  /* Şeftali alt gölgesi */
+  box-shadow: 0 10px 20px -6px rgba(255, 122, 89, 0.45);
+}
+
+/* Şeftali düğmenin üzerine gelindiğinde yükselme ve gölge güçlendirme efekti */
+.btn-peach:hover {
+  /* Beyaz yazı rengini korur */
+  color: #ffffff;
+  /* 2 piksel yukarı yükselir */
+  transform: translateY(-2px);
+  /* Daha güçlü şeftali gölgesi */
+  box-shadow: 0 14px 24px -6px rgba(255, 122, 89, 0.55);
+}
+
+/* Mor çerçeveli ve beyaz zeminli ikincil düğme */
+.btn-outline-vet {
+  /* Stüdyo moru metin rengi */
+  color: var(--studio-violet);
+  /* Açık mor 2px çerçeve */
+  border: 2px solid #dcd1ff;
+  /* Beyaz arka plan */
+  background: #ffffff;
+}
+
+/* Çerçeveli mor düğmenin üzerine gelindiğinde mor dolguya dönüşür */
+.btn-outline-vet:hover {
+  /* Arka planı canlı mora boyar */
+  background: var(--studio-violet);
+  /* Çerçeveyi canlı mor yapar */
+  border-color: var(--studio-violet);
+  /* Yazı rengini beyaza çevirir */
+  color: #ffffff;
+  /* 2 piksel yukarı kalkar */
+  transform: translateY(-2px);
+}
+
+/* Cards & Pastel Surfaces */
+/* Uygulamadaki tüm Bootstrap kartlarının yuvarlatılmış, çerçeveli ve gölgeli stüdyo görünümü */
+.card {
+  /* Beyaz kart yüzeyi */
+  background: var(--studio-surface);
+  /* Tema lavanta kenarlığı */
+  border: 2px solid var(--studio-border);
+  /* Yuvarlatılmış kart köşeleri */
+  border-radius: var(--radius-lg);
+  /* Yumuşak derinlik gölgesi */
+  box-shadow: var(--shadow-soft);
+  /* İçerik ve başlık şeritlerinin yuvarlak köşelerden taşmasını engeller */
+  overflow: hidden;
+}
+
+/* Kart başlık alanının alt ayırıcı çizgisi ve beyaz zemini */
+.card-header {
+  /* Başlık ile gövde arasında tema rengi ayırıcı çizgi */
+  border-bottom: 1.5px solid var(--studio-border);
+  /* Varsayılan beyaz başlık zemini */
+  background: #ffffff;
+}
+
+/* Etkileşimli kartlara fare ile üzerine gelindiğinde uygulanacak geçiş animasyonu */
+.card-hover {
+  /* Yükselme, gölge ve kenarlık rengi için yaylı geçiş */
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+/* Hover durumundaki kartı 6px yukarı kaldırıp gölgesini ve kenarlığını vurgular */
+.card-hover:hover {
+  /* 6 piksel yukarı sıçrama efekti */
+  transform: translateY(-6px);
+  /* Belirgin hover gölgesi */
+  box-shadow: var(--shadow-hover);
+  /* Hafif koyulaşmış mor kenarlık */
+  border-color: #d6c8ff;
+}
+
+/* Kart başlıkları ve rozetler için pastel lavanta arka plan yardımcı sınıfı */
+.pastel-lavender { background-color: var(--studio-violet-soft) !important; }
+/* Kart başlıkları ve rozetler için pastel şeftali arka plan yardımcı sınıfı */
+.pastel-peach { background-color: var(--studio-peach-soft) !important; }
+/* Kart başlıkları ve rozetler için pastel nane yeşili arka plan yardımcı sınıfı */
+.pastel-mint { background-color: var(--studio-mint-soft) !important; }
+/* Uyarı ve bilgi kutuları için pastel sarı arka plan yardımcı sınıfı */
+.pastel-butter { background-color: var(--studio-butter-soft) !important; }
+/* Kart çeşitliliği için pastel pembe arka plan yardımcı sınıfı */
+.pastel-pink { background-color: var(--studio-pink-soft) !important; }
+
+/* Hizmet simgeleri ve hekim baş harfleri için yuvarlak köşeli kare ikon baloncuğu */
+.icon-bubble {
+  /* Baloncuk genişliği */
+  width: 54px;
+  /* Baloncuk yüksekliği */
+  height: 54px;
+  /* Yumuşak kare köşeler */
+  border-radius: 18px;
+  /* İçerideki ikon/harfi ortalamak için satır içi flex */
+  display: inline-flex;
+  /* Dikey ortalama */
+  align-items: center;
+  /* Yatay ortalama */
+  justify-content: center;
+  /* İkon boyutu */
+  font-size: 1.45rem;
+  /* Esnek kapsayıcılarda daralmasını önler */
+  flex-shrink: 0;
+}
+
+/* Mor temalı ikon baloncuğu renk eşleşmesi */
+.icon-bubble-violet { background: var(--studio-violet-soft); color: var(--studio-violet); }
+/* Şeftali temalı ikon baloncuğu renk eşleşmesi */
+.icon-bubble-peach { background: var(--studio-peach-soft); color: var(--studio-peach); }
+/* Nane yeşili temalı ikon baloncuğu renk eşleşmesi */
+.icon-bubble-mint { background: var(--studio-mint-soft); color: var(--studio-mint); }
+/* Kehribar/sarı temalı ikon baloncuğu renk eşleşmesi */
+.icon-bubble-butter { background: var(--studio-butter-soft); color: #d97706; }
+
+/* Badges & Pills */
+/* Tüm Bootstrap rozetlerini hap biçimli ve kalın yazılı hale getirir */
+.badge {
+  /* Tam yuvarlak köşeler */
+  border-radius: 999px;
+  /* Orantılı iç boşluk */
+  padding: 0.45em 0.85em;
+  /* Kalın metin */
+  font-weight: 700;
+}
+
+/* Hizmet fiyatlarını vurgulayan beyaz zeminli ve mor yazılı fiyat hapı */
+.pill-price {
+  /* Beyaz arka plan */
+  background: #ffffff;
+  /* Mor fiyat yazısı */
+  color: var(--studio-violet);
+  /* Açık mor çerçeve */
+  border: 1.5px solid #e1d6ff;
+  /* Hap görünümü */
+  border-radius: 999px;
+  /* İç dolgu */
+  padding: 0.35rem 0.85rem;
+  /* Ekstra kalın rakam görünümü */
+  font-weight: 800;
+  /* Net okunabilir yazı boyutu */
+  font-size: 0.92rem;
+}
+
+/* Forms */
+/* Metin kutuları ve açılır seçim listeleri için yumuşak stüdyo form stili */
+.form-control, .form-select {
+  /* 2px açık mor-gri kenarlık */
+  border: 2px solid #e7e0f7;
+  /* Orta yuvarlak köşeler */
+  border-radius: var(--radius-md);
+  /* Rahat yazım için iç boşluklar */
+  padding: 0.65rem 0.95rem;
+  /* Koyu metin rengi */
+  color: var(--studio-ink);
+  /* Çok hafif lavanta tonlu giriş zemini */
+  background-color: #fcfbff;
+  /* Odaklanma sırasında kenarlık, gölge ve arka plan için yumuşak geçiş */
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+}
+
+/* Form elemanına odaklanıldığında (focus) mor kenarlık ve yumuşak odak halkası gösterir */
+.form-control:focus, .form-select:focus {
+  /* Canlı stüdyo moru kenarlık */
+  border-color: var(--studio-violet);
+  /* Odaklanıldığında tam beyaz arka plan */
+  background-color: #ffffff;
+  /* 4px yarı saydam mor odak halkası */
+  box-shadow: 0 0 0 4px rgba(108, 76, 246, 0.14);
+}
+
+/* Tables */
+/* Tablo metin rengini tema mürekkep rengine eşitler */
+.table {
+  /* Varsayılan tablo yazı rengi */
+  color: var(--studio-ink);
+}
+
+/* Tablo başlık hücrelerinin (thead th) açık lavanta zeminli büyük harfli stili */
+.table thead th {
+  /* Çok açık lavanta başlık arka planı */
+  background-color: #f6f2ff !important;
+  /* Soluk mor başlık yazı rengi */
+  color: var(--studio-muted);
+  /* Küçük ve düzenli başlık boyutu */
+  font-size: 0.78rem;
+  /* Başlıkları büyük harfe dönüştürür */
+  text-transform: uppercase;
+  /* Harfler arası hafif açıklık */
+  letter-spacing: 0.05em;
+  /* Ekstra kalın başlık ağırlığı */
+  font-weight: 800;
+  /* Başlık alt ayırıcı çizgisi */
+  border-bottom: 1.5px solid var(--studio-border);
+  /* Üst dolgu */
+  padding-top: 0.9rem;
+  /* Alt dolgu */
+  padding-bottom: 0.9rem;
+}
+
+/* Tablo veri hücrelerinin (tbody td) dikey ferahlık ve ince alt çizgi stili */
+.table tbody td {
+  /* Satırlar arası çok hafif lavanta çizgi */
+  border-bottom-color: #f1ebfc;
+  /* Üst iç boşluk */
+  padding-top: 0.9rem;
+  /* Alt iç boşluk */
+  padding-bottom: 0.9rem;
+}
+
+/* Pet Avatars */
+/* Evcil hayvan listelerinde kullanılan 74x74 yuvarlak köşeli profil fotoğrafı */
+.pet-avatar {
+  /* Avatar genişliği */
+  width: 74px;
+  /* Avatar yüksekliği */
+  height: 74px;
+  /* Fotoğraf oranını bozmadan kutuyu dolduracak şekilde kırpar */
+  object-fit: cover;
+  /* Yumuşak kare köşeler */
+  border-radius: 22px;
+  /* Beyaz fotoğraf çerçevesi */
+  border: 3px solid #ffffff;
+  /* Fotoğrafı öne çıkaran gölge */
+  box-shadow: 0 10px 20px -6px rgba(72, 49, 145, 0.22);
+}
+
+/* Evcil hayvan detay sayfasında kullanılan 136x136 büyük profil fotoğrafı */
+.pet-avatar-lg {
+  /* Büyük avatar genişliği */
+  width: 136px;
+  /* Büyük avatar yüksekliği */
+  height: 136px;
+  /* Fotoğrafı taşmadan ortalayarak kırpar */
+  object-fit: cover;
+  /* Büyük köşe yuvarlaklığı */
+  border-radius: 28px;
+  /* Kalın beyaz çerçeve */
+  border: 4px solid #ffffff;
+  /* Belirgin derinlik gölgesi */
+  box-shadow: 0 14px 28px -8px rgba(72, 49, 145, 0.25);
+}
+
+/* Slot Chips */
+/* Randevu oluşturma ekranındaki müsait saat seçim düğmelerinin temel görünümü */
+.slot-btn {
+  /* Tüm saat butonlarının hizalı durması için minimum genişlik */
+  min-width: 82px;
+  /* Kalın saat metni */
+  font-weight: 700;
+  /* Hap şekilli yuvarlak kenarlar */
+  border-radius: 999px;
+  /* Açık mor 2px çerçeve */
+  border: 2px solid #ded4fa;
+  /* Beyaz zemin */
+  background: #ffffff;
+  /* Koyu saat metin rengi */
+  color: var(--studio-ink);
+}
+
+/* Müsait saat butonunun üzerine gelindiğinde lavanta vurgusu verir */
+.slot-btn:hover {
+  /* Canlı mor çerçeve */
+  border-color: var(--studio-violet);
+  /* Pastel lavanta arka plan */
+  background: var(--studio-violet-soft);
+  /* Canlı mor yazı rengi */
+  color: var(--studio-violet);
+}
+
+/* Seçilmiş (.active) randevu saati butonunu mor-şeftali gradyanla vurgular ve hafifçe büyütür */
+.slot-btn.active {
+  /* Mordan şeftaliye gradyan arka plan */
+  background: linear-gradient(135deg, var(--studio-violet) 0%, var(--studio-peach) 100%) !important;
+  /* Beyaz metin */
+  color: #ffffff !important;
+  /* Gradyan kenarında çizgi görünmemesi için şeffaf kenarlık */
+  border-color: transparent !important;
+  /* Mor parıltılı gölge */
+  box-shadow: 0 8px 18px -4px rgba(108, 76, 246, 0.45);
+  /* Seçili saat çipini %5 büyüterek öne çıkarır */
+  transform: scale(1.05);
+}
+
+/* MCP Chat Showcase */
+/* Ana sayfa altındaki koyu gece moru MCP entegrasyon vitrin bölümü */
+.mcp-showcase {
+  /* Büyük yuvarlak köşeler */
+  border-radius: var(--radius-xl);
+  /* Koyu mordan parlak mora derin gradyan arka plan */
+  background: linear-gradient(135deg, #231942 0%, #372566 55%, #4d2e7a 100%);
+  /* Koyu arka plan üzerinde yüksek kontrastlı beyaz metin */
+  color: #ffffff;
+  /* Geniş iç dolgu */
+  padding: 2.25rem;
+  /* Derin gölge */
+  box-shadow: 0 22px 44px -12px rgba(35, 25, 66, 0.35);
+}
+
+/* MCP vitrin bloğu içindeki h2 ve h3 başlıklarının rengini beyaz yapar */
+.mcp-showcase h2, .mcp-showcase h3 {
+  /* Beyaz başlık rengi */
+  color: #ffffff;
+}
+
+/* Örnek sohbette hayvan sahibine ait yarı saydam sağa yaslı mesaj balonu */
+.chat-bubble-user {
+  /* Koyu zemin üzerinde yarı saydam beyaz cam balonu */
+  background: rgba(255, 255, 255, 0.14);
+  /* İnce yarı saydam çerçeve */
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  /* Sağ alt köşesi keskinleştirilmiş konuşma balonu şekli */
+  border-radius: 1.25rem 1.25rem 0.25rem 1.25rem;
+  /* İç dolgu */
+  padding: 0.85rem 1.15rem;
+}
+
+/* Örnek sohbette MCP yapay zekâ asistanına ait beyaz zeminli sola yaslı yanıt balonu */
+.chat-bubble-ai {
+  /* Tam beyaz arka plan */
+  background: #ffffff;
+  /* Koyu okunabilir metin rengi */
+  color: var(--studio-ink);
+  /* Sol alt köşesi keskinleştirilmiş konuşma balonu şekli */
+  border-radius: 1.25rem 1.25rem 1.25rem 0.25rem;
+  /* İç dolgu */
+  padding: 0.95rem 1.2rem;
+  /* Koyu arka plandan ayıran belirgin gölge */
+  box-shadow: 0 12px 24px -6px rgba(0, 0, 0, 0.22);
+}
+
+/* Page Header Strip */
+/* İç sayfalarda (Klinikler, Veterinerler, MCP Token, Hekim Paneli vb.) kullanılan pastel üst başlık bandı */
+.page-banner {
+  /* Yuvarlatılmış köşeler */
+  border-radius: var(--radius-lg);
+  /* Lavantadan şeftaliye yumuşak yatay gradyan */
+  background: linear-gradient(120deg, #f3ecff 0%, #fff1e8 100%);
+  /* Beyaz dış çerçeve */
+  border: 2px solid #ffffff;
+  /* İç dolgu boşlukları */
+  padding: 1.5rem 1.75rem;
+  /* Yumuşak alt gölge */
+  box-shadow: var(--shadow-soft);
+}
+
+/* Auth Split Panel */
+/* Giriş ve Üye Ol sayfalarındaki sol tanıtım sütununun mor-şeftali gradyan yüzeyi */
+.auth-split-art {
+  /* Mordan şeftaliye canlı çapraz gradyan */
+  background: linear-gradient(145deg, #6c4cf6 0%, #8c52ff 52%, #ff7a59 100%);
+  /* Beyaz metin rengi */
+  color: #ffffff;
+}
+
+/* Kimlik doğrulama sol paneli içindeki başlıkları beyaz yapar */
+.auth-split-art h2, .auth-split-art h3 {
+  /* Beyaz başlık rengi */
+  color: #ffffff;
+}
+
+/* Admin Studio Theme */
+/* Admin yönetim alanı üst çubuğunun buzlu cam stili */
+.admin-topbar {
+  /* Yarı saydam beyaz üst çubuk zemini */
+  background: rgba(255, 255, 255, 0.9);
+  /* Buzlu cam bulanıklığı */
+  backdrop-filter: blur(12px);
+  /* Alt kenarlık çizgisi */
+  border-bottom: 2px solid var(--studio-border);
+}
+
+/* Admin paneli sol yan menüsünün koyu mor gradyanlı tam boy tasarımı */
+.admin-sidebar {
+  /* Üst çubuk yüksekliği (64px) çıkarılarak tüm ekran yüksekliğini doldurur */
+  min-height: calc(100vh - 64px);
+  /* Yukarıdan aşağıya koyu gece moru gradyanı */
+  background: linear-gradient(180deg, #1f163b 0%, #2b1d52 100%);
+  /* Açık lavanta varsayılan yan menü metin rengi */
+  color: #d8cff5;
+}
+
+/* Admin yan menü bağlantılarının temel görünümü */
+.admin-sidebar .nav-link {
+  /* Açık lavanta yazı rengi */
+  color: #d8cff5;
+  /* Yuvarlatılmış dikdörtgen bağlantı köşeleri */
+  border-radius: 0.9rem;
+  /* Rahat tıklama alanı için iç boşluk */
+  padding: 0.72rem 1rem;
+  /* Menü öğeleri arası dikey boşluk */
+  margin-bottom: 0.35rem;
+  /* Orta-kalın yazı ağırlığı */
+  font-weight: 600;
+  /* Hover ve aktif geçiş animasyonu */
+  transition: all 0.16s ease;
+}
+
+/* Admin yan menü bağlantısının üzerine gelindiğinde veya aktif olduğunda uygulanan gradyan ve kayma efekti */
+.admin-sidebar .nav-link:hover,
+.admin-sidebar .nav-link.active {
+  /* Yarı saydam mor-şeftali gradyan vurgu */
+  background: linear-gradient(135deg, rgba(108, 76, 246, 0.45) 0%, rgba(255, 122, 89, 0.35) 100%);
+  /* Parlak beyaz yazı rengi */
+  color: #ffffff;
+  /* Sağa doğru 3 piksel hafif kayma hareketi */
+  transform: translateX(3px);
+}
+
+/* Admin dashboard özet istatistik kartlarının çerçeve ve gölge stili */
+.stat-card {
+  /* Beyaz dış kenarlık */
+  border: 2px solid #ffffff;
+  /* Büyük yuvarlak köşeler */
+  border-radius: var(--radius-lg);
+  /* Yumuşak derinlik gölgesi */
+  box-shadow: var(--shadow-soft);
+}
+
+/* Alerts */
+/* Başarı ve hata bildirim kutularının (TempData vb.) yuvarlatılmış kenarlık stili */
+.alert {
+  /* Orta köşe yuvarlaklığı */
+  border-radius: var(--radius-md);
+  /* Belirgin 1.5px çerçeve kalınlığı */
+  border-width: 1.5px;
+}
+
+/* Footer */
+/* Flex gövde sayesinde daima sayfa tabanına itilen buzlu cam altbilgi */
+footer.site-footer {
+  /* Üst boşluğu otomatik doldurarak altbilgiyi en alta sabitler */
+  margin-top: auto;
+  /* Yarı saydam beyaz arka plan */
+  background: rgba(255, 255, 255, 0.8);
+  /* Hafif buzlu cam efekti */
+  backdrop-filter: blur(10px);
+  /* Üstte tema kenarlık çizgisi */
+  border-top: 2px solid var(--studio-border);
+}
+
+/* Subtle Reveal Animation */
+/* Ana içerik alanının sayfa yüklendiğinde aşağıdan yukarı yumuşakça belirmesini sağlar */
+.studio-fade-in {
+  /* 0.45 saniyelik yumuşak ivmelenmeli görünme animasyonu */
+  animation: studioFadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Sayfa açılışındaki şeffaftan görünür hale ve yukarı kayma animasyon kareleri */
+@keyframes studioFadeUp {
+  /* Başlangıç: görünmez ve 14 piksel aşağıda */
+  from { opacity: 0; transform: translateY(14px); }
+  /* Bitiş: tam opak ve normal konumunda */
+  to { opacity: 1; transform: translateY(0); }
+}

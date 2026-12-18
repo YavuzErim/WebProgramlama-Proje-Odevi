@@ -1,0 +1,41 @@
+# .NET build outputs
+bin/
+obj/
+out/
+publish/
+
+# Visual Studio & IDEs
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Databases & local files
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.mdf
+*.ldf
+
+# Secrets & local configuration (NEVER commit credentials or connection strings)
+appsettings.Development.json
+appsettings.Local.json
+appsettings.*.local.json
+secrets.json
+.env
+.env.*
+
+# User uploaded pet photos (keep directory marker only)
+VeterinerKlinik/wwwroot/uploads/pets/*
+!VeterinerKlinik/wwwroot/uploads/pets/.gitkeep
+
+# OS & logs
+.DS_Store
+Thumbs.db
+*.log
+logs/

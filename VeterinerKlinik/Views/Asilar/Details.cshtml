@@ -1,0 +1,61 @@
+@* Bu detay görünümünün tek bir AsiKaydi modelini aldığını belirtir *@
+@model AsiKaydi
+@* Sayfa başlığını belirleyen Razor kod bloğu *@
+@{
+    @* Layout ve tarayıcı sekmesi için sayfa başlığını ayarlar *@
+    ViewData["Title"] = "Aşı Kaydı Detayı";
+}
+
+@* Detay kartını yatayda ortalayan satır *@
+<div class="row justify-content-center">
+    @* Geniş ekranlarda 6 sütunluk orta alan *@
+    <div class="col-lg-6">
+        @* Aşı detay kartı *@
+        <div class="card">
+            @* Kart başlığı: aşı adı ve düzenleme sayfasına hızlı geçiş butonu *@
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                @* Yeşil kalkan ikonu ve aşının adı *@
+                <h1 class="h5 fw-bold mb-0"><i class="bi bi-shield-plus text-success me-2"></i>@Model.AsiAdi</h1>
+                @* Bu aşı kaydını düzenleme sayfasına (Edit) yönlendiren buton *@
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-secondary">Düzenle</a>
+            </div>
+            @* Kart gövdesi: anahtar-değer biçiminde aşı ayrıntıları *@
+            <div class="card-body">
+                @* Tanım listesi (dl) düzeninde aşı bilgileri *@
+                <dl class="row mb-0">
+                    @* Evcil hayvan başlığı *@
+                    <dt class="col-sm-5 text-muted">Evcil Hayvan</dt>
+                    @* İlişkili evcil hayvanın adını gösterir *@
+                    <dd class="col-sm-7 fw-semibold">@Model.EvcilHayvan?.Ad</dd>
+
+                    @* Uygulama tarihi başlığı *@
+                    <dt class="col-sm-5 text-muted">Yapıldığı Tarih</dt>
+                    @* Aşının yapıldığı tarihi gün.ay.yıl biçiminde gösterir *@
+                    <dd class="col-sm-7">@Model.YapildigiTarih.ToString("dd.MM.yyyy")</dd>
+
+                    @* Sonraki doz tarihi başlığı *@
+                    <dt class="col-sm-5 text-muted">Sonraki Doz Tarihi</dt>
+                    @* Sonraki doz tarihi varsa biçimlendirir, yoksa "Belirtilmemiş" yazar *@
+                    <dd class="col-sm-7">@(Model.SonrakiDozTarihi?.ToString("dd.MM.yyyy") ?? "Belirtilmemiş")</dd>
+
+                    @* Uygulayan veteriner başlığı *@
+                    <dt class="col-sm-5 text-muted">Uygulayan Veteriner</dt>
+                    @* Veteriner adı kayıtlıysa gösterir, yoksa tire (-) yazar *@
+                    <dd class="col-sm-7">@(Model.VeterinerAdi ?? "-")</dd>
+
+                    @* Notlar başlığı *@
+                    <dt class="col-sm-5 text-muted">Notlar</dt>
+                    @* Kayıtlı not varsa gösterir, yoksa tire (-) yazar *@
+                    <dd class="col-sm-7">@(Model.Notlar ?? "-")</dd>
+                </dl>
+            </div>
+            @* Kart alt bilgisi: listeye dönüş ve silme onay sayfası bağlantıları *@
+            <div class="card-footer bg-white d-flex justify-content-between">
+                @* Aşı kayıtları listesine (Index) geri dönen buton *@
+                <a asp-action="Index" class="btn btn-light border">Listeye Dön</a>
+                @* Aşı kaydını silme onay sayfasına (Delete) yönlendiren buton *@
+                <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Sil</a>
+            </div>
+        </div>
+    </div>
+</div>

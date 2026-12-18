@@ -1,0 +1,117 @@
+@* ============================================================================
+   VeterinerPanel/Index.cshtml — Veteriner hekime atanmış randevuların listelendiği çalışma paneli
+   ============================================================================ *@
+@* Hekime atanmış randevu bilgilerini taşıyan RandevuDto listesini sayfaya model olarak bağlar *@
+@model List<RandevuDto>
+@* Sayfa başlığı ve oturum açan hekimin profil bilgisini hazırlar *@
+@{
+    @* Tarayıcı sekme başlığını belirler *@
+    ViewData["Title"] = "Veteriner Hekim Paneli";
+    @* Controller'dan ViewBag ile gelen aktif Veteriner profil nesnesini güvenli tür dönüşümüyle alır *@
+    var vet = ViewBag.VeterinerProfil as Veteriner;
+}
+
+@* Sayfa üst başlığı, hekim kimlik bilgisi ve toplam randevu sayacı şeridi *@
+<div class="page-banner d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    @* Sol blok: çalışma alanı etiketi, panel başlığı ve hekim/açıklama bilgisi *@
+    <div>
+        @* Hekim Çalışma Alanı üst rozeti *@
+        <span class="badge bg-white mb-2" style="color:var(--studio-peach);">HEKİM ÇALIŞMA ALANI</span>
+        @* Pano nabız simgeli ana başlık *@
+        <h1 class="h2 fw-bold mb-1"><i class="bi bi-clipboard2-pulse-fill me-2" style="color:var(--studio-peach);"></i>Veteriner Hekim Paneli</h1>
+        @* Hekim profili bağlıysa unvan/uzmanlık/klinik bilgisini, değilse genel açıklamayı gösterir *@
+        <p class="text-muted mb-0">
+            @* Oturumdaki kullanıcı bir Veteriner kaydıyla eşleşmişse detaylarını yazar *@
+            @if (vet != null)
+            {
+                @* Hekimin unvanı, adı soyadı, uzmanlık alanı ve görev yaptığı klinik adı *@
+                <span>@vet.Unvan @vet.AdSoyad &middot; @vet.UzmanlikAlani (@vet.Klinik?.Ad)</span>
+            }
+            else
+            {
+                @* Profil eşleşmesi yoksa (ör. Admin görünümü) genel panel açıklaması gösterir *@
+                <span>Size atanan randevuları onaylayabilir, reddedebilir ve muayene notu girebilirsiniz.</span>
+            }
+        </p>
+    </div>
+    @* Listelenen toplam randevu adedini gösteren lavanta rozet *@
+    <span class="badge pastel-lavender px-3 py-2 fs-6" style="color:var(--studio-violet);">Toplam @Model.Count Randevu</span>
+</div>
+
+@* Randevu tablosunu veya boş durum mesajını barındıran ana kart *@
+<div class="card">
+    @* Tablonun kart kenarlarına tam oturması için iç boşluğu sıfırlanmış kart gövdesi *@
+    <div class="card-body p-0">
+        @* Hekime atanmış hiç randevu yoksa ortalanmış bilgilendirme mesajı gösterir *@
+        @if (!Model.Any())
+        {
+            @* Boş liste bilgilendirme alanı *@
+            <div class="text-center py-5 text-muted">Size atanmış randevu bulunmamaktadır.</div>
+        }
+        else
+        {
+            @* Küçük ekranlarda tablonun yatay kaydırılabilmesini sağlayan kapsayıcı *@
+            <div class="table-responsive">
+                @* Satır vurgulu ve dikey ortalanmış randevu listesi tablosu *@
+                <table class="table table-hover align-middle mb-0">
+                    @* Tablo sütun başlıkları *@
+                    <thead>
+                        <tr>
+                            @* Randevunun tarih ve başlangıç-bitiş saat aralığı sütunu *@
+                            <th>Tarih &amp; Saat</th>
+                            @* Hasta evcil hayvan adı ve türü sütunu *@
+                            <th>Evcil Hayvan</th>
+                            @* Hayvan sahibinin adı soyadı sütunu *@
+                            <th>Sahibi</th>
+                            @* Talep edilen veterinerlik hizmeti sütunu *@
+                            <th>Hizmet</th>
+                            @* Randevunun onay/bekleme/tamamlanma durumu sütunu *@
+                            <th>Durum</th>
+                            @* Detay inceleme ve işlem düğmesi sütunu *@
+                            <th class="text-end">İşlemler</th>
+                        </tr>
+                    </thead>
+                    @* Randevu satırlarının oluşturulduğu tablo gövdesi *@
+                    <tbody>
+                        @* Modeldeki her bir randevu DTO kaydı için bir tablo satırı üretir *@
+                        @foreach (var r in Model)
+                        {
+                            @* RandevuDurumu enum değerine göre durum rozetinin arka plan ve yazı rengini switch ifadesiyle belirler: Bekliyor (sarı), Onaylandi (mor), Tamamlandi (yeşil), Reddedildi (kırmızı), diğerleri (gri) *@
+                            var badgeStyle = r.Durum switch
+                            {
+                                RandevuDurumu.Bekliyor => "background:#fff7df;color:#b45309;",
+                                RandevuDurumu.Onaylandi => "background:#f1ecff;color:#6c4cf6;",
+                                RandevuDurumu.Tamamlandi => "background:#e6faf6;color:#0f766e;",
+                                RandevuDurumu.Reddedildi => "background:#ffe4e6;color:#e11d48;",
+                                _ => "background:#f1f5f9;color:#475569;"
+                            };
+                            @* Tek bir randevuya ait veri satırı *@
+                            <tr>
+                                @* Randevu tarihi (dd.MM.yyyy) ve başlangıç-bitiş saati (HH:mm) hücresi *@
+                                <td>
+                                    @* Gün.Ay.Yıl formatında randevu tarihi *@
+                                    <div class="fw-bold">@r.BaslangicZamani.ToString("dd.MM.yyyy")</div>
+                                    @* Saat aralığı alt satırı *@
+                                    <div class="small text-muted">@r.BaslangicZamani.ToString("HH:mm") - @r.BitisZamani.ToString("HH:mm")</div>
+                                </td>
+                                @* Evcil hayvan adı ve parantez içinde türü (Kedi, Köpek vb.) *@
+                                <td class="fw-bold">@r.EvcilHayvanAdi <span class="small text-muted fw-normal">(@r.EvcilHayvanTuru)</span></td>
+                                @* Hayvan sahibinin adı soyadı *@
+                                <td>@r.HayvanSahibiAdi</td>
+                                @* Seçilen hizmetin adı *@
+                                <td>@r.HizmetAdi</td>
+                                @* Duruma göre hesaplanan renk stiliyle randevu durum metni rozeti *@
+                                <td><span class="badge" style="@badgeStyle">@r.DurumMetni</span></td>
+                                @* Randevu detay ve muayene notu ekranına yönlendiren işlem düğmesi *@
+                                <td class="text-end">
+                                    @* Randevu ID'sini VeterinerPanelController.Detay aksiyonuna gönderir *@
+                                    <a asp-action="Detay" asp-route-id="@r.Id" class="btn btn-sm btn-vet">İncele / İşlem</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

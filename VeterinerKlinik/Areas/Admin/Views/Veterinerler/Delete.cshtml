@@ -1,0 +1,24 @@
+@* Silme onayı için model tipini Veteriner olarak tanımlar *@
+@model Veteriner
+@* Tarayıcı başlığını Veteriner Sil olarak ayarlar *@
+@{ ViewData["Title"] = "Veteriner Sil"; }
+
+@* Silme uyarısı için kırmızı kenarlıklı 6 sütunluk onay kartı *@
+<div class="card border-danger col-lg-6">
+    @* Kırmızı zeminli kart başlığı *@
+    <div class="card-header bg-danger text-white fw-bold">Veteriner Hekimi Sil</div>
+    @* Onay metni ve silme formunu içeren kart gövdesi *@
+    <div class="card-body">
+        @* Silinecek hekimin unvan ve ad-soyadını kalın yazarak kullanıcıdan onay ister *@
+        <p><strong>@Model.Unvan @Model.AdSoyad</strong> kaydını silmek istediğinize emin misiniz?</p>
+        @* Silme işlemini güvenli şekilde POST isteğiyle Delete aksiyonuna gönderen form *@
+        <form asp-action="Delete" method="post">
+            @* Silinecek veterinerin kimliğini (Id) gizli alanda taşır *@
+            <input type="hidden" name="id" value="@Model.Id" />
+            @* Silme işlemini kesinleştiren kırmızı buton *@
+            <button type="submit" class="btn btn-danger">Evet, Sil</button>
+            @* İşlemden vazgeçip veteriner listesine (Index) dönen bağlantı *@
+            <a asp-action="Index" class="btn btn-light border">Vazgeç</a>
+        </form>
+    </div>
+</div>

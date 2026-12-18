@@ -1,0 +1,47 @@
+@* Tek bir Veteriner kaydının tüm ayrıntılarını göstermek için model tipini tanımlar *@
+@model Veteriner
+@* Tarayıcı başlığını Veteriner Detayı olarak ayarlar *@
+@{ ViewData["Title"] = "Veteriner Detayı"; }
+
+@* Hekim bilgilerini gösteren 8 sütunluk kart, üst başlıkta unvan+ad soyad ve gövde *@
+<div class="card col-lg-8"><div class="card-header bg-white fw-bold">@Model.Unvan @Model.AdSoyad</div><div class="card-body">
+    @* Hekim özelliklerini iki sütunlu etiket-değer yapısında gösteren liste *@
+    <dl class="row">
+        @* Görev yaptığı kliniğin adı *@
+        <dt class="col-sm-4 text-muted">Klinik</dt><dd class="col-sm-8">@Model.Klinik?.Ad</dd>
+        @* Uzmanlık alanı bilgisi *@
+        <dt class="col-sm-4 text-muted">Uzmanlık Alanı</dt><dd class="col-sm-8">@Model.UzmanlikAlani</dd>
+        @* Hekim profiline bağlı sistem kullanıcı e-postası; bağlı değilse "-" gösterir *@
+        <dt class="col-sm-4 text-muted">Bağlı Hesap</dt><dd class="col-sm-8">@(Model.User?.Email ?? "-")</dd>
+        @* Hekim biyografisi; girilmemişse "-" gösterir *@
+        <dt class="col-sm-4 text-muted">Biyografi</dt><dd class="col-sm-8">@(Model.Biyografi ?? "-")</dd>
+        @* Hekimin verebildiği hizmetler başlığı *@
+        <dt class="col-sm-4 text-muted">Hizmetler</dt>
+        @* Atanmış hizmetlerin rozet olarak listelendiği alan *@
+        <dd class="col-sm-8">
+            @* VeterinerHizmetler ara tablosundaki her kayıt için yeşil hizmet rozeti basar *@
+            @foreach (var vh in Model.VeterinerHizmetler)
+            {
+                @* İlgili hizmetin adını rozet içinde gösterir *@
+                <span class="badge bg-success-subtle text-success me-1">@vh.Hizmet?.Ad</span>
+            }
+        </dd>
+        @* Haftalık çalışma/müsaitlik saatleri başlığı *@
+        <dt class="col-sm-4 text-muted">Müsaitlikler</dt>
+        @* Müsaitliklerin gün sırasına göre rozet olarak listelendiği alan *@
+        <dd class="col-sm-8">
+            @* Müsaitlik kayıtlarını haftanın gününe göre sıralayıp döngüyle yazar *@
+            @foreach (var m in Model.Musaitlikler.OrderBy(x => x.Gun))
+            {
+                @* Gün adını VeterinerService.GunAdiGetir ile Türkçe alıp başlangıç-bitiş saatleriyle gösterir *@
+                <span class="badge bg-light text-dark border me-1">@VeterinerService.GunAdiGetir(m.Gun): @m.BaslangicSaati.ToString("HH:mm")-@m.BitisSaati.ToString("HH:mm")</span>
+            }
+        </dd>
+    </dl>
+    @* Hekimin müsaitlik saatlerini yönetme sayfasına yönlendiren buton *@
+    <a asp-action="Musaitlikler" asp-route-id="@Model.Id" class="btn btn-outline-primary">Müsaitlik Yönet</a>
+    @* Hekim bilgilerini düzenleme sayfasına (Edit) yönlendiren buton *@
+    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-vet">Düzenle</a>
+    @* Veteriner listesine (Index) geri dönen buton *@
+    <a asp-action="Index" class="btn btn-light border">Listeye Dön</a>
+</div></div>

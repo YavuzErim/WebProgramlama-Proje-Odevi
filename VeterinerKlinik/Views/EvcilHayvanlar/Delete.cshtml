@@ -1,0 +1,35 @@
+@* Silinmesi onaylanacak EvcilHayvan nesnesini model olarak alır *@
+@model EvcilHayvan
+@* Sayfa başlığını ayarlayan Razor kod bloğu *@
+@{
+    @* Layout ve tarayıcı sekmesi için sayfa başlığını belirler *@
+    ViewData["Title"] = "Evcil Hayvan Sil";
+}
+
+@* Silme onay kartını ortalayan satır *@
+<div class="row justify-content-center">
+    @* Orta genişlikte kart sütunu *@
+    <div class="col-md-6">
+        @* Tehlikeli işlemi vurgulayan kırmızı çerçeveli onay kartı *@
+        <div class="card border-danger">
+            @* Kırmızı arka planlı kart başlığı *@
+            <div class="card-header bg-danger text-white fw-bold">Evcil Hayvan Kaydını Sil</div>
+            @* Kart gövdesi: onay mesajı, uyarı ve onay formu *@
+            <div class="card-body">
+                @* Silinecek hayvanın adı, türü ve ırkını belirterek kullanıcıdan onay ister *@
+                <p><strong>@Model.Ad</strong> (@Model.Tur - @Model.Irk) kaydını silmek istediğinize emin misiniz?</p>
+                @* İlişkili aşı ve randevu kayıtlarının da silineceğini belirten kırmızı uyarı metni *@
+                <p class="small text-danger">Bu işlem bu hayvana bağlı tüm aşı ve randevu kayıtlarını da kalıcı olarak silecektir.</p>
+                @* Silme işlemini gerçekleştiren Delete POST formu *@
+                <form asp-action="Delete" method="post" class="d-flex justify-content-end gap-2">
+                    @* Silinecek kaydın kimliğini sunucuya ileten gizli input *@
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    @* Silmeden vazgeçip listeye dönen buton *@
+                    <a asp-action="Index" class="btn btn-light border">Vazgeç</a>
+                    @* Kalıcı silme işlemini başlatan gönder butonu *@
+                    <button type="submit" class="btn btn-danger">Evet, Sil</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

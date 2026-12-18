@@ -1,0 +1,105 @@
+@* ============================================================================
+   Account/Login.cshtml — Kullanıcı giriş (oturum açma) ekranı
+   ============================================================================ *@
+@* E-posta, şifre ve beni hatırla alanlarını taşıyan LoginViewModel modelini bağlar *@
+@model LoginViewModel
+@* Sayfa başlığı tanımı *@
+@{
+    @* Tarayıcı sekme başlığını "Giriş Yap" olarak belirler *@
+    ViewData["Title"] = "Giriş Yap";
+}
+
+@* Giriş kartını sayfa ortasında konumlandıran Bootstrap satırı *@
+<div class="row justify-content-center py-3">
+    @* Büyük ekranlarda 9 sütun genişliğinde kart kapsayıcısı *@
+    <div class="col-lg-9">
+        @* İki panelli yuvarlatılmış ana giriş kartı *@
+        <div class="card overflow-hidden">
+            @* İç sütunlar arasında boşluk bırakmayan bölünmüş düzen satırı *@
+            <div class="row g-0">
+                @* Sol panel: mor-şeftali gradyanlı karşılama ve güvenlik bilgilendirme bölümü *@
+                <div class="col-md-5 auth-split-art p-4 p-lg-5 d-flex flex-column justify-content-between">
+                    @* Üst marka rozeti ve hoş geldiniz metni *@
+                    <div>
+                        @* Beyaz zeminli stüdyo rozeti *@
+                        <span class="badge bg-white text-dark mb-3">PatiDost Stüdyo</span>
+                        @* Karşılama başlığı *@
+                        <h2 class="h3 fw-bold mb-3">Tekrar Hoş Geldiniz!</h2>
+                        @* Hesap avantajlarını özetleyen açıklama *@
+                        <p class="small opacity-90">
+                            Evcil hayvanlarınızın aşı takvimi, geçmiş muayene notları ve yeni randevularınız tek tıkla elinizin altında.
+                        </p>
+                    </div>
+                    @* Alt kısımda rol bazlı yetkilendirme ve IDOR korumasını vurgulayan yarı saydam kutu *@
+                    <div class="p-3 rounded-4" style="background:rgba(255,255,255,0.16); backdrop-filter:blur(6px);">
+                        @* Kilit ikonu ve güvenlik başlığı *@
+                        <div class="small fw-bold mb-1"><i class="bi bi-shield-lock-fill me-1"></i>Güvenli Erişim</div>
+                        @* Veri güvenliği açıklaması *@
+                        <div class="small opacity-90">Rol bazlı yetkilendirme ve IDOR koruması ile tüm hasta verileri güvende.</div>
+                    </div>
+                </div>
+
+                @* Sağ panel: beyaz zeminli e-posta ve şifre giriş formu *@
+                <div class="col-md-7 p-4 p-lg-5 bg-white">
+                    @* Form ana başlığı *@
+                    <h1 class="h3 fw-bold mb-1">Hesabınıza Giriş Yapın</h1>
+                    @* Form yönlendirme alt başlığı *@
+                    <p class="text-muted small mb-4">Kayıtlı e-posta adresiniz ve şifrenizle devam edin</p>
+
+                    @* AccountController.Login aksiyonuna CSRF korumalı POST isteği gönderen giriş formu *@
+                    <form asp-action="Login" method="post">
+                        @* Giriş başarılı olunca kullanıcının yönlendirileceği önceki URL bilgisini gizli alanda taşır *@
+                        <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
+                        @* Model geneli doğrulama hatalarını (ör. hatalı şifre) özet olarak gösteren uyarı kutusu *@
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+
+                        @* E-posta giriş alanı grubu *@
+                        <div class="mb-3">
+                            @* Modeldeki Email Display adına göre otomatik etiket oluşturur *@
+                            <label asp-for="Email" class="form-label fw-semibold"></label>
+                            @* Sayfa açıldığında otomatik odaklanan (autofocus) e-posta metin kutusu *@
+                            <input asp-for="Email" class="form-control" placeholder="ornek@sakarya.edu.tr" autofocus />
+                            @* E-posta alanı doğrulama hata mesajı *@
+                            <span asp-validation-for="Email" class="text-danger small"></span>
+                        </div>
+
+                        @* Şifre giriş alanı grubu *@
+                        <div class="mb-3">
+                            @* Modeldeki Password özelliği için etiket *@
+                            <label asp-for="Password" class="form-label fw-semibold"></label>
+                            @* DataType.Password sayesinde şifre maskeli giriş kutusu *@
+                            <input asp-for="Password" class="form-control" />
+                            @* Şifre alanı doğrulama hata mesajı *@
+                            <span asp-validation-for="Password" class="text-danger small"></span>
+                        </div>
+
+                        @* Kalıcı oturum çerezi (Beni Hatırla) onay kutusu *@
+                        <div class="form-check mb-4">
+                            @* RememberMe boolean özelliğine bağlı onay kutusu *@
+                            <input asp-for="RememberMe" class="form-check-input" />
+                            @* Onay kutusu metin etiketi *@
+                            <label asp-for="RememberMe" class="form-check-label small"></label>
+                        </div>
+
+                        @* Tam genişlikte Giriş Yap form gönderme düğmesi *@
+                        <button type="submit" class="btn btn-vet w-100 py-2">
+                            @* Giriş ikonu ve düğme metni *@
+                            <i class="bi bi-box-arrow-in-right me-2"></i>Giriş Yap
+                        </button>
+                    </form>
+
+                    @* Hesabı olmayan kullanıcıları kayıt sayfasına yönlendiren alt bağlantı *@
+                    <div class="text-center small mt-4 pt-3 border-top">
+                        Henüz hesabınız yok mu? <a asp-action="Register" class="fw-bold text-decoration-none" style="color:var(--studio-violet);">Hemen Üye Olun &rarr;</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* Layout'taki Scripts bölümüne istemci tarafı doğrulama betiklerini enjekte eder *@
+@section Scripts {
+    @* jQuery Validation ve Unobtrusive Validation betiklerini içeren kısmi görünüm *@
+    <partial name="_ValidationScriptsPartial" />
+}

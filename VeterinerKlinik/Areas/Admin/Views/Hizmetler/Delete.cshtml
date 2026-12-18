@@ -1,0 +1,24 @@
+@* Silme onayı için model tipini Hizmet olarak belirler *@
+@model Hizmet
+@* Tarayıcı başlığını Hizmet Sil olarak ayarlar *@
+@{ ViewData["Title"] = "Hizmet Sil"; }
+
+@* Tehlikeli işlem vurgulu kırmızı kenarlıklı 6 sütunluk onay kartı *@
+<div class="card border-danger col-lg-6">
+    @* Kırmızı zeminli kart başlığı *@
+    <div class="card-header bg-danger text-white fw-bold">Hizmeti Sil</div>
+    @* Onay metni ve silme formunu içeren kart gövdesi *@
+    <div class="card-body">
+        @* Silinecek hizmetin adını kalın yazarak kullanıcıdan onay ister *@
+        <p><strong>@Model.Ad</strong> hizmetini silmek istediğinize emin misiniz?</p>
+        @* Hizmeti kalıcı olarak silmek üzere POST isteği gönderen form *@
+        <form asp-action="Delete" method="post">
+            @* Silinecek hizmetin kimliğini (Id) gizli input ile gönderir *@
+            <input type="hidden" name="id" value="@Model.Id" />
+            @* Silme işlemini onaylayan kırmızı buton *@
+            <button type="submit" class="btn btn-danger">Evet, Sil</button>
+            @* İşlemden vazgeçip hizmet listesine (Index) dönen buton *@
+            <a asp-action="Index" class="btn btn-light border">Vazgeç</a>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,387 @@
+﻿@* ============================================================================
+   Home/Index.cshtml — Uygulamanın ana karşılama, öne çıkan hizmetler, hekimler ve MCP tanıtım sayfası
+   ============================================================================ *@
+@* Klinikler, Veterinerler ve Hizmetler listelerini taşıyan HomeIndexViewModel modelini sayfaya bağlar *@
+@model HomeIndexViewModel
+@* Sayfa başlığı ve kartlarda dönüşümlü kullanılacak pastel renk/ikon dizilerini hazırlar *@
+@{
+    @* Tarayıcı sekmesi için sayfa başlığını "Ana Sayfa" olarak ayarlar *@
+    ViewData["Title"] = "Ana Sayfa";
+    @* Hizmet ve hekim kartlarının başlık alanlarında sırayla kullanılacak pastel arka plan sınıfları *@
+    string[] pastelClasses = ["pastel-lavender", "pastel-peach", "pastel-mint", "pastel-butter", "pastel-pink", "pastel-lavender"];
+    @* Öne çıkan hizmet kartlarına sırayla atanacak Bootstrap Icons simge sınıfları *@
+    string[] iconClasses = ["bi-heart-pulse-fill", "bi-shield-plus", "bi-scissors", "bi-stars", "bi-droplet-fill", "bi-feather"];
+    @* İkon baloncuklarının renk temalarını belirleyen yardımcı sınıf dizisi *@
+    string[] iconBubbles = ["icon-bubble-violet", "icon-bubble-peach", "icon-bubble-mint", "icon-bubble-butter", "icon-bubble-violet", "icon-bubble-peach"];
+}
+
+@* Sayfanın en üstündeki gradyan arka planlı karşılama (Hero) bölümü *@
+<section class="studio-hero mb-5">
+    @* Hero metinleri ve sağdaki illüstrasyon kartını hizalayan ızgara satırı (dekoratif arka planın üstünde z-index:2) *@
+    <div class="row align-items-center g-4 position-relative" style="z-index:2;">
+        @* Sol sütun: slogan, ana başlık, açıklama, çağrı düğmeleri ve canlı istatistik çipleri *@
+        <div class="col-lg-7">
+            @* Üst küçük tanıtım rozeti (eyebrow) *@
+            <div class="hero-eyebrow mb-3">
+                @* Parıltı ikonu *@
+                <i class="bi bi-sparkles"></i>
+                @* Sistemin üç ana özelliğini özetleyen slogan metni *@
+                <span>Neşeli Bakım &middot; Akıllı Randevu &middot; MCP Asistan</span>
+            </div>
+            @* İki renkli vurgulu ana karşılama başlığı *@
+            <h1 class="display-4 fw-bold mb-3" style="line-height:1.12;">
+                Patili Dostlarınız İçin <span style="color:var(--studio-violet);">Sıcak</span> ve <span style="color:var(--studio-peach);">Modern</span> Klinik Deneyimi
+            </h1>
+            @* Sistemin sunduğu aşı takibi, randevu ve yapay zekâ entegrasyonunu anlatan alt açıklama *@
+            <p class="fs-5 mb-4" style="color:var(--studio-muted); max-width: 560px;">
+                Aşı takvimini takip edin, uzman veteriner hekimlerimizden çakışmasız anlık randevu alın ve yapay zekâ asistanınızla kliniğe doğrudan bağlanın.
+            </p>
+            @* Kullanıcının oturum durumuna göre değişen eylem çağrısı (CTA) düğmeleri kapsayıcısı *@
+            <div class="d-flex flex-wrap gap-3 mb-4">
+                @* Kullanıcı giriş yapmışsa doğrudan randevu alma ve evcil hayvanları görüntüleme düğmelerini gösterir *@
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    @* Yeni randevu oluşturma sayfasına yönlendiren ana düğme *@
+                    <a asp-controller="Randevular" asp-action="Create" class="btn btn-vet btn-lg px-4">
+                        @* Takvim artı ikonu ve düğme metni *@
+                        <i class="bi bi-calendar2-plus me-2"></i>Hemen Randevu Al
+                    </a>
+                    @* Kullanıcının evcil hayvanları listesine giden şeftali renkli düğme *@
+                    <a asp-controller="EvcilHayvanlar" asp-action="Index" class="btn btn-peach btn-lg px-4">
+                        @* Kalp ikonu ve Dostlarım metni *@
+                        <i class="bi bi-heart-fill me-2"></i>Dostlarım
+                    </a>
+                }
+                else
+                {
+                    @* Ziyaretçi giriş yapmamışsa kayıt sayfasına yönlendiren ana düğme *@
+                    <a asp-controller="Account" asp-action="Register" class="btn btn-vet btn-lg px-4">
+                        @* Yıldız ikonu ve Ücretsiz Üye Ol metni *@
+                        <i class="bi bi-stars me-2"></i>Ücretsiz Üye Ol
+                    </a>
+                    @* Klinikler ve hizmet fiyat listesi sayfasına yönlendiren ikincil düğme *@
+                    <a asp-controller="Home" asp-action="Klinikler" class="btn btn-outline-vet btn-lg px-4">
+                        @* Pusula ikonu ve Hizmetleri Keşfet metni *@
+                        <i class="bi bi-compass me-2"></i>Hizmetleri Keşfet
+                    </a>
+                }
+            </div>
+
+            @* Veritabanındaki gerçek klinik, hekim ve hizmet sayılarını gösteren hareketli bilgi çipleri *@
+            <div class="d-flex flex-wrap gap-2">
+                @* Toplam aktif klinik sayısını gösteren çip *@
+                <span class="floating-chip"><i class="bi bi-building-fill" style="color:var(--studio-violet);"></i>@Model.Klinikler.Count Aktif Klinik</span>
+                @* 0.6s gecikmeli animasyonla toplam uzman hekim sayısını gösteren çip *@
+                <span class="floating-chip" style="animation-delay:.6s;"><i class="bi bi-person-hearts" style="color:var(--studio-peach);"></i>@Model.Veterinerler.Count Uzman Hekim</span>
+                @* 1.2s gecikmeli animasyonla toplam hizmet türü sayısını gösteren çip *@
+                <span class="floating-chip" style="animation-delay:1.2s;"><i class="bi bi-bandaid-fill" style="color:var(--studio-mint);"></i>@Model.Hizmetler.Count Hizmet Türü</span>
+            </div>
+        </div>
+
+        @* Sağ sütun: özel vektör kedi-köpek illüstrasyonu ve canlı takvim bilgi kartı *@
+        <div class="col-lg-5">
+            @* Buzlu cam görünümlü hero illüstrasyon kartı *@
+            <div class="hero-art-card text-center">
+                <!-- Custom Playful Studio Illustration SVG (Cat & Dog Friends) -->
+                @* Kedi ve köpek karakterlerini içeren erişilebilir özel SVG illüstrasyonu *@
+                <svg viewBox="0 0 360 250" class="w-100 mb-3" style="max-height:225px;" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="PatiDost Stüdyo İllüstrasyonu">
+                    @* SVG içinde kullanılacak doğrusal renk geçişi tanımı *@
+                    <defs>
+                        @* Lavantadan şeftaliye yumuşak arka plan gradyanı *@
+                        <linearGradient id="bgBlob" x1="0" y1="0" x2="1" y2="1">
+                            @* Gradyan başlangıç rengi (açık lavanta) *@
+                            <stop offset="0%" stop-color="#EDE4FF"/>
+                            @* Gradyan bitiş rengi (açık şeftali) *@
+                            <stop offset="100%" stop-color="#FFE6D8"/>
+                        </linearGradient>
+                    </defs>
+                    @* Gradyan dolgulu yuvarlatılmış arka plan çerçevesi *@
+                    <rect x="18" y="18" width="324" height="214" rx="34" fill="url(#bgBlob)"/>
+                    <!-- Sparkles -->
+                    @* Sol üst dekoratif mor nokta *@
+                    <circle cx="56" cy="54" r="6" fill="#6C4CF6" opacity="0.5"/>
+                    @* Sağ üst dekoratif şeftali nokta *@
+                    <circle cx="308" cy="60" r="8" fill="#FF7A59" opacity="0.55"/>
+                    @* Sağ alt dekoratif nane yeşili nokta *@
+                    <circle cx="294" cy="196" r="5" fill="#1FB8A6" opacity="0.6"/>
+                    <!-- Cute Dog (Left) -->
+                    @* Sol taraftaki sevimli köpeğin gövde elipsi *@
+                    <ellipse cx="122" cy="192" rx="50" ry="26" fill="#FFB88C"/>
+                    @* Köpeğin sol sarkık kulağı *@
+                    <ellipse cx="82" cy="128" rx="18" ry="34" transform="rotate(14 82 128)" fill="#E68A5C"/>
+                    @* Köpeğin sağ sarkık kulağı *@
+                    <ellipse cx="162" cy="128" rx="18" ry="34" transform="rotate(-14 162 128)" fill="#E68A5C"/>
+                    @* Köpeğin kafa dairesi *@
+                    <circle cx="122" cy="126" r="44" fill="#FFD1B3"/>
+                    @* Köpeğin ağız ve burun çevresi açık renk elipsi *@
+                    <ellipse cx="122" cy="140" rx="22" ry="15" fill="#FFF4EC"/>
+                    @* Köpeğin sol gözü *@
+                    <circle cx="106" cy="118" r="5.5" fill="#231942"/>
+                    @* Köpeğin sağ gözü *@
+                    <circle cx="138" cy="118" r="5.5" fill="#231942"/>
+                    @* Köpeğin sol göz parıltısı *@
+                    <circle cx="108" cy="116" r="2" fill="#FFFFFF"/>
+                    @* Köpeğin sağ göz parıltısı *@
+                    <circle cx="140" cy="116" r="2" fill="#FFFFFF"/>
+                    @* Köpeğin burnu *@
+                    <ellipse cx="122" cy="132" rx="7" ry="5" fill="#231942"/>
+                    @* Köpeğin gülümseyen ağız eğrisi *@
+                    <path d="M114 142 Q122 150 130 142" stroke="#231942" stroke-width="3" fill="none" stroke-linecap="round"/>
+                    <!-- Collar -->
+                    @* Köpeğin mor tasması *@
+                    <rect x="96" y="164" width="52" height="10" rx="5" fill="#6C4CF6"/>
+                    @* Köpeğin sarı tasma madalyonu *@
+                    <circle cx="122" cy="176" r="6" fill="#FFD166"/>
+
+                    <!-- Cute Cat (Right) -->
+                    @* Sağ taraftaki sevimli kedinin gövde elipsi *@
+                    <ellipse cx="242" cy="194" rx="44" ry="24" fill="#C7B6FF"/>
+                    @* Kedinin sol dış kulağı *@
+                    <polygon points="208,108 214,72 238,94" fill="#A992FA"/>
+                    @* Kedinin sağ dış kulağı *@
+                    <polygon points="276,108 270,72 246,94" fill="#A992FA"/>
+                    @* Kedinin sol pembe iç kulağı *@
+                    <polygon points="214,104 218,82 232,96" fill="#FFD6E8"/>
+                    @* Kedinin sağ pembe iç kulağı *@
+                    <polygon points="270,104 266,82 252,96" fill="#FFD6E8"/>
+                    @* Kedinin kafa dairesi *@
+                    <circle cx="242" cy="130" r="40" fill="#DCD0FF"/>
+                    @* Kedinin sol gözü *@
+                    <circle cx="228" cy="124" r="5" fill="#231942"/>
+                    @* Kedinin sağ gözü *@
+                    <circle cx="256" cy="124" r="5" fill="#231942"/>
+                    @* Kedinin sol göz parıltısı *@
+                    <circle cx="230" cy="122" r="1.8" fill="#FFFFFF"/>
+                    @* Kedinin sağ göz parıltısı *@
+                    <circle cx="258" cy="122" r="1.8" fill="#FFFFFF"/>
+                    @* Kedinin üçgen şeftali burnu *@
+                    <polygon points="237,134 247,134 242,140" fill="#FF7A59"/>
+                    @* Kedinin gülümseyen ağız eğrisi *@
+                    <path d="M234 144 Q242 150 250 144" stroke="#231942" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+                    <!-- Whiskers -->
+                    @* Kedinin sol üst bıyığı *@
+                    <line x1="196" y1="132" x2="216" y2="134" stroke="#675D87" stroke-width="2" stroke-linecap="round"/>
+                    @* Kedinin sol alt bıyığı *@
+                    <line x1="196" y1="140" x2="216" y2="140" stroke="#675D87" stroke-width="2" stroke-linecap="round"/>
+                    @* Kedinin sağ üst bıyığı *@
+                    <line x1="268" y1="134" x2="288" y2="132" stroke="#675D87" stroke-width="2" stroke-linecap="round"/>
+                    @* Kedinin sağ alt bıyığı *@
+                    <line x1="268" y1="140" x2="288" y2="140" stroke="#675D87" stroke-width="2" stroke-linecap="round"/>
+                    <!-- Heart between them -->
+                    @* Kedi ve köpek arasındaki sevgi kalbi şekli *@
+                    <path d="M182 78 C182 70 194 70 194 78 C194 86 182 93 182 93 C182 93 170 86 170 78 C170 70 182 70 182 78 Z" fill="#FF7A59"/>
+                </svg>
+
+                @* İllüstrasyon altında anlık takvim özelliğini ve Canlı API rozetini gösteren alt şerit *@
+                <div class="d-flex justify-content-between align-items-center text-start px-2">
+                    @* Özellik başlığı ve alt açıklama *@
+                    <div>
+                        @* Çakışmasız takvim vurgusu *@
+                        <div class="fw-bold small" style="color:var(--studio-ink);">Anlık Çakışmasız Takvim</div>
+                        @* Otomatik süre hesabı bilgisi *@
+                        <div class="small text-muted">Hizmet süresi otomatik hesaplanır</div>
+                    </div>
+                    @* Nane yeşili Canlı API durum rozeti *@
+                    <span class="badge pastel-mint" style="color:var(--studio-mint);">Canlı API</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@* Kliniğin öne çıkan ilk 6 hizmetini kartlar halinde listeleyen bölüm *@
+<section class="mb-5">
+    @* Bölüm başlığı ve tüm klinik/fiyatlar bağlantısını hizalayan üst satır *@
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+        @* Kategori rozeti ve bölüm başlığı *@
+        <div>
+            @* Bakım & Sağlık etiket rozeti *@
+            <span class="badge pastel-lavender mb-2" style="color:var(--studio-violet);">BAKIM &amp; SAĞLIK</span>
+            @* Bölüm alt başlığı *@
+            <h2 class="h3 fw-bold mb-0">Kliniğimizin Öne Çıkan Hizmetleri</h2>
+        </div>
+        @* Tüm kliniklerin ve hizmet fiyatlarının bulunduğu sayfaya giden bağlantı *@
+        <a asp-action="Klinikler" class="btn btn-outline-vet btn-sm">Tüm Klinikler ve Fiyatlar &rarr;</a>
+    </div>
+
+    @* Hizmet kartlarının 3 sütunlu duyarlı ızgara konteyneri *@
+    <div class="row g-4">
+        @* Pastel renk ve simge dizilerinde sıra takibi yapmak için sayaç değişkeni başlatır *@
+        @{ var idx = 0; }
+        @* Modeldeki hizmetlerin en fazla ilk 6 tanesi üzerinde döngü kurar *@
+        @foreach (var hizmet in Model.Hizmetler.Take(6))
+        {
+            @* Mevcut kartın pastel arka plan sınıfını mod alma ile seçer *@
+            var tint = pastelClasses[idx % pastelClasses.Length];
+            @* Mevcut kartın Bootstrap ikon sınıfını seçer *@
+            var ic = iconClasses[idx % iconClasses.Length];
+            @* Mevcut kartın ikon baloncuğu renk sınıfını seçer *@
+            var bubble = iconBubbles[idx % iconBubbles.Length];
+            @* Bir sonraki kart için dizin sayacını bir artırır *@
+            idx++;
+            @* Orta ekranlarda 2, büyük ekranlarda 3 kart gösterecek sütun yapısı *@
+            <div class="col-md-6 col-lg-4">
+                @* Üzerine gelindiğinde yükselen eşit yükseklikte hizmet kartı *@
+                <div class="card card-hover h-100">
+                    @* Kartın renkli üst bandı: ikon baloncuğu ve hizmet ücreti *@
+                    <div class="p-3 @tint d-flex justify-content-between align-items-center">
+                        @* Beyaz gölgeli ikon baloncuğu *@
+                        <span class="icon-bubble bg-white shadow-sm @bubble">
+                            @* Hizmete atanan dinamik Bootstrap ikonu *@
+                            <i class="bi @ic"></i>
+                        </span>
+                        @* Hizmet ücretini binlik ayırıcı (N0) ve TL simgesiyle gösteren hap etiket *@
+                        <span class="pill-price">@hizmet.Ucret.ToString("N0") ₺</span>
+                    </div>
+                    @* Kartın gövde alanı: hizmet adı, açıklama, süre ve aksiyon/klinik bilgisi *@
+                    <div class="card-body d-flex flex-column p-4">
+                        @* Hizmetin başlık adı *@
+                        <h3 class="h5 fw-bold mb-2">@hizmet.Ad</h3>
+                        @* Hizmet açıklaması boşsa varsayılan tanıtım metnini gösterir *@
+                        <p class="small text-muted flex-grow-1 mb-3">@(hizmet.Aciklama ?? "Uzman veteriner hekimlerimiz eşliğinde özenli bakım.")</p>
+                        @* Kartın alt bilgi şeridi: dakika cinsinden süre ve randevu/klinik bilgisi *@
+                        <div class="d-flex justify-content-between align-items-center pt-3 border-top small">
+                            @* Saat ikonu eşliğinde hizmetin kaç dakika sürdüğünü gösterir *@
+                            <span class="fw-semibold" style="color:var(--studio-muted);"><i class="bi bi-clock-fill me-1" style="color:var(--studio-peach);"></i>@hizmet.SureDakika dk</span>
+                            @* Kullanıcı giriş yapmışsa seçili hizmetle randevu alma linkini gösterir *@
+                            @if (User.Identity?.IsAuthenticated == true)
+                            {
+                                @* Hizmet kimliğini (hizmetId) route parametresiyle Randevular/Create sayfasına aktarır *@
+                                <a asp-controller="Randevular" asp-action="Create" asp-route-hizmetId="@hizmet.Id" class="btn btn-sm btn-outline-vet">Seç &rarr;</a>
+                            }
+                            else
+                            {
+                                @* Giriş yapmamış ziyaretçiler için hizmetin bağlı olduğu klinik adını gösterir *@
+                                <span class="text-muted"><i class="bi bi-geo-alt me-1"></i>@hizmet.Klinik?.Ad</span>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+@* Veteriner hekim kadrosunu tanıtan kart bölümü *@
+<section class="mb-5">
+    @* Bölüm başlığı ve tüm hekimlerin müsaitlik sayfasına bağlantı satırı *@
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+        @* Kategori rozeti ve başlık *@
+        <div>
+            @* Uzman Ekip şeftali rozeti *@
+            <span class="badge pastel-peach mb-2" style="color:var(--studio-peach);">UZMAN EKİP</span>
+            @* Bölüm başlığı *@
+            <h2 class="h3 fw-bold mb-0">Sevgi Dolu Veteriner Hekimlerimiz</h2>
+        </div>
+        @* Veterinerler ve haftalık çalışma takvimi sayfasına yönlendiren düğme *@
+        <a asp-action="Veterinerler" class="btn btn-outline-vet btn-sm">Müsaitlik &amp; Uzmanlıklar &rarr;</a>
+    </div>
+
+    @* Veteriner kartlarının 3 sütunlu ızgara satırı *@
+    <div class="row g-4">
+        @* Hekim avatar baloncuğu renklerini döndürmek için sayaç değişkeni *@
+        @{ var vIdx = 0; }
+        @* Modeldeki tüm veteriner hekimler üzerinde döngü kurar *@
+        @foreach (var vet in Model.Veterinerler)
+        {
+            @* Sıradaki pastel renk sınıfını seçer *@
+            var vtint = pastelClasses[vIdx % pastelClasses.Length];
+            @* Bir sonraki hekim için sayacı artırır *@
+            vIdx++;
+            @* Masaüstünde 3 sütunlu kart yerleşimi *@
+            <div class="col-md-4">
+                @* Üzerine gelindiğinde canlanan eşit yükseklikte hekim kartı *@
+                <div class="card card-hover h-100">
+                    @* Kart içeriği *@
+                    <div class="card-body p-4">
+                        @* Avatar baş harfi ile ad-soyad ve uzmanlık alanını yan yana hizalar *@
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            @* Hekimin adının ilk harfini gösteren pastel renkli kare-yuvarlak avatar *@
+                            <div class="icon-bubble @vtint fw-bold font-display fs-4" style="width:62px;height:62px;border-radius:20px;color:var(--studio-ink);">
+                                @vet.AdSoyad[0]
+                            </div>
+                            @* Unvan, tam ad ve uzmanlık rozeti *@
+                            <div>
+                                @* Hekimin unvanı ve adı soyadı *@
+                                <h3 class="h5 fw-bold mb-1">@vet.Unvan @vet.AdSoyad</h3>
+                                @* Uzmanlık alanını gösteren lavanta rozet *@
+                                <span class="badge pastel-lavender" style="color:var(--studio-violet);">@vet.UzmanlikAlani</span>
+                            </div>
+                        </div>
+                        @* Hekim biyografisi yoksa varsayılan açıklama cümlesini basar *@
+                        <p class="small text-muted mb-3">@(vet.Biyografi ?? "Alanında uzman veteriner hekim.")</p>
+                        @* Hekimin görev yaptığı klinik adı bilgisi *@
+                        <div class="small fw-semibold" style="color:var(--studio-muted);">
+                            @* Hastane ikonu ve bağlı klinik adı *@
+                            <i class="bi bi-hospital-fill me-1" style="color:var(--studio-mint);"></i>@vet.Klinik?.Ad
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+@* Koyu mor temalı MCP (Model Context Protocol) yapay zekâ entegrasyon vitrini bölümü *@
+<section class="mcp-showcase mb-2">
+    @* Sol açıklama metni ile sağ örnek sohbet balonlarını yan yana hizalar *@
+    <div class="row align-items-center g-4">
+        @* Sol sütun: MCP protokol tanıtımı ve token/giriş düğmesi *@
+        <div class="col-lg-6">
+            @* Beyaz zeminli MCP entegrasyon üst rozeti *@
+            <span class="badge bg-white text-dark mb-3"><i class="bi bi-robot me-1" style="color:var(--studio-violet);"></i>MCP (Model Context Protocol) Entegrasyonu</span>
+            @* MCP tanıtım ana başlığı *@
+            <h2 class="h2 fw-bold mb-3">Yapay Zekâ Asistanınıza Sorun, Kliniğimiz Yanıtlasın</h2>
+            @* Bearer Token ile /mcp sunucusuna bağlantı ve yapılabilecek işlemleri anlatan paragraf *@
+            <p class="opacity-75 mb-4">
+                Claude Desktop, VS Code veya MCP Inspector üzerinden güvenli Bearer Token ile <code>/mcp</code> sunucumuza bağlanın; aşı takvimi sorgulayın, boş saatleri görün ve anında randevu oluşturun.
+            </p>
+            @* Kullanıcı oturum açmışsa doğrudan MCP Token yönetim sayfasına yönlendirir *@
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                @* Kişisel MCP belirteci üretme sayfasına giden düğme *@
+                <a asp-controller="Account" asp-action="McpToken" class="btn btn-peach px-4">
+                    @* Anahtar ikonu ve düğme metni *@
+                    <i class="bi bi-key-fill me-2"></i>Kişisel MCP Token Al
+                </a>
+            }
+            else
+            {
+                @* Giriş yapmamış ziyaretçiyi önce Login sayfasına yönlendiren düğme *@
+                <a asp-controller="Account" asp-action="Login" class="btn btn-peach px-4">
+                    @* Giriş ikonu ve düğme metni *@
+                    <i class="bi bi-box-arrow-in-right me-2"></i>Giriş Yap ve Token Üret
+                </a>
+            }
+        </div>
+        @* Sağ sütun: hayvan sahibi ile MCP destekli yapay zekâ asistanı arasındaki örnek diyalog *@
+        <div class="col-lg-6">
+            @* Sohbet balonlarını dikeyde sıralayan esnek kapsayıcı *@
+            <div class="d-flex flex-column gap-3">
+                @* Sağa yaslı kullanıcı (hayvan sahibi) mesaj balonu *@
+                <div class="chat-bubble-user align-self-end">
+                    @* Gönderici rol etiketi *@
+                    <div class="small opacity-75 mb-1">Hayvan Sahibi</div>
+                    @* Örnek kullanıcı sorusu *@
+                    <div class="fw-semibold">“Pamuk’un bir sonraki aşısı ne zaman? Pazartesi öğleden sonra müsait saat varsa randevu alalım.”</div>
+                </div>
+                @* Sola yaslı yapay zekâ yanıt balonu *@
+                <div class="chat-bubble-ai align-self-start">
+                    @* Asistanın arka planda çağırdığı MCP araç (tool) adlarını gösteren rozet satırı *@
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        @* Aşı takvimi sorgulama aracı rozeti *@
+                        <span class="badge pastel-lavender" style="color:var(--studio-violet);">asi_takvimi</span>
+                        @* Boş randevu saatlerini sorgulama aracı rozeti *@
+                        <span class="badge pastel-mint" style="color:var(--studio-mint);">uygun_saatler</span>
+                        @* Randevu kaydı oluşturma aracı rozeti *@
+                        <span class="badge pastel-peach" style="color:var(--studio-peach);">randevu_olustur</span>
+                    </div>
+                    @* Örnek yapay zekâ yanıt metni *@
+                    <div class="small">
+                        <strong>Pamuk</strong> için <strong>Kuduz Aşısı</strong> sonraki dozu yaklaşıyor! Uzm. Vet. Hek. Ayşe Yılmaz’da <strong>14:00</strong> müsait — randevunuz <em>Bekliyor</em> durumunda oluşturuldu.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

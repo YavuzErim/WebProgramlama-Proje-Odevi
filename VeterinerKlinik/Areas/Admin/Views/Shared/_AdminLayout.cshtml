@@ -1,0 +1,139 @@
+@* Admin panelinin tüm sayfalarında ortak kullanılan ana yerleşim (Layout) şablonu *@
+@* HTML5 belge türünü tanımlar *@
+<!DOCTYPE html>
+@* Sayfa dilini Türkçe olarak ayarlar *@
+<html lang="tr">
+@* Belge başlık, meta etiketleri ve stil dosyalarını içeren head bölümü *@
+<head>
+    @* Türkçe karakter desteği için UTF-8 karakter kodlamasını belirler *@
+    <meta charset="utf-8" />
+    @* Mobil ve farklı ekran boyutları için duyarlı (responsive) görünüm ayarını yapar *@
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    @* Sayfaya özel ViewData["Title"] değerini admin paneli sabit başlığıyla birleştirir *@
+    <title>@ViewData["Title"] - Admin Stüdyo | PatiDost Vet</title>
+    @* Google Fonts sunucusuna ön bağlantı kurarak yazı tipi yükleme süresini hızlandırır *@
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    @* Google Fonts statik dosya sunucusuna CORS destekli ön bağlantı kurar *@
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    @* Başlık ve gövde metinleri için Fredoka ve Plus Jakarta Sans yazı tiplerini yükler *@
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    @* Yerel Bootstrap 5 CSS kütüphanesini projeye dahil eder *@
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    @* Arayüz ikonları için Bootstrap Icons CDN stil dosyasını yükler *@
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    @* Önbellek sürüm parametresi ile birlikte projeye özel site.css dosyasını yükler *@
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+@* Sayfanın görünen gövde içeriği başlangıcı *@
+<body>
+    @* Ekranın üstüne sabitlenen (sticky-top) Admin paneli üst gezinme çubuğu *@
+    <nav class="navbar admin-topbar px-4 py-2 sticky-top">
+        @* Tıklandığında Admin özet paneline (Dashboard/Index) yönlendiren marka logosu ve başlığı *@
+        <a class="navbar-brand fw-bold d-flex align-items-center gap-2" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">
+            @* Yıldız ikonunu barındıran yuvarlatılmış marka rozeti kutusu *@
+            <span class="brand-badge" style="width:36px;height:36px;border-radius:12px;">
+                @* Admin stüdyo sembolü olarak Bootstrap yıldızlar ikonu *@
+                <i class="bi bi-stars"></i>
+            </span>
+            @* İki renkli PatiDost Admin marka yazısı *@
+            <span class="font-display" style="color:var(--studio-ink);">PatiDost <span style="color:var(--studio-violet);">Admin</span></span>
+        </a>
+        @* Üst çubuğun sağ tarafındaki siteye dönüş ve çıkış eylem butonları grubu *@
+        <div class="d-flex align-items-center gap-2">
+            @* Admin alanından çıkıp kullanıcı ana sayfasına (Home/Index) dönen bağlantı *@
+            <a asp-area="" asp-controller="Home" asp-action="Index" class="btn btn-outline-vet btn-sm">
+                @* Dış bağlantı ikonu ve buton etiketi *@
+                <i class="bi bi-box-arrow-up-right me-1"></i>Siteye Dön
+            </a>
+            @* Oturumu güvenli şekilde POST isteğiyle sonlandıran çıkış formu *@
+            <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                @* Oturumu kapatma formunu gönderen şeftali tonlu çıkış butonu *@
+                <button type="submit" class="btn btn-peach btn-sm">Çıkış</button>
+            </form>
+        </div>
+    </nav>
+
+    @* Tam genişlikli (fluid) ana sayfa yerleşim kapsayıcısı *@
+    <div class="container-fluid">
+        @* Sol yan menü ve sağ ana içerik sütunlarını barındıran satır *@
+        <div class="row">
+            @* Ekran boyutuna göre 3 veya 2 sütun kaplayan sol yönetim menüsü (sidebar) *@
+            <aside class="col-md-3 col-lg-2 admin-sidebar p-3">
+                @* Yan menü bölüm başlığı *@
+                <div class="small text-uppercase fw-bold mb-3 px-2" style="color:#a79bc9; letter-spacing:.08em;">Yönetim Stüdyosu</div>
+                @* Dikey dizilimli Admin modül gezinme bağlantıları *@
+                <nav class="nav flex-column">
+                    @* Özet istatistik ekranına (Dashboard/Index) yönlendiren menü bağlantısı *@
+                    <a class="nav-link" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">
+                        @* Izgara ikonu ve Özet Panel metni *@
+                        <i class="bi bi-grid-1x2-fill me-2"></i>Özet Panel
+                    </a>
+                    @* Klinik yönetimi listesine (Klinikler/Index) yönlendiren menü bağlantısı *@
+                    <a class="nav-link" asp-area="Admin" asp-controller="Klinikler" asp-action="Index">
+                        @* Hastane/klinik ikonu ve Klinikler metni *@
+                        <i class="bi bi-hospital-fill me-2"></i>Klinikler
+                    </a>
+                    @* Hizmet yönetimi listesine (Hizmetler/Index) yönlendiren menü bağlantısı *@
+                    <a class="nav-link" asp-area="Admin" asp-controller="Hizmetler" asp-action="Index">
+                        @* Kalpli çanta ikonu ve Hizmetler metni *@
+                        <i class="bi bi-bag-heart-fill me-2"></i>Hizmetler
+                    </a>
+                    @* Veteriner hekim listesine (Veterinerler/Index) yönlendiren menü bağlantısı *@
+                    <a class="nav-link" asp-area="Admin" asp-controller="Veterinerler" asp-action="Index">
+                        @* Hekim ikonu ve Veterinerler metni *@
+                        <i class="bi bi-person-hearts me-2"></i>Veterinerler
+                    </a>
+                    @* Randevu yönetimi listesine (Randevular/Index) yönlendiren menü bağlantısı *@
+                    <a class="nav-link" asp-area="Admin" asp-controller="Randevular" asp-action="Index">
+                        @* Onaylı takvim ikonu ve Randevular metni *@
+                        <i class="bi bi-calendar2-check-fill me-2"></i>Randevular
+                    </a>
+                    @* Ciro ve istatistik raporlarına (Raporlar/Index) yönlendiren menü bağlantısı *@
+                    <a class="nav-link" asp-area="Admin" asp-controller="Raporlar" asp-action="Index">
+                        @* Çubuk grafik ikonu ve Ciro & Raporlar metni *@
+                        <i class="bi bi-bar-chart-fill me-2"></i>Ciro &amp; Raporlar
+                    </a>
+                </nav>
+            </aside>
+
+            @* Alt sayfaların içeriklerinin basıldığı sağ ana çalışma alanı *@
+            <main class="col-md-9 col-lg-10 p-4 studio-fade-in">
+                @* Controller'dan TempData["Success"] ile gelen bir başarı mesajı varsa yeşil bildirim gösterir *@
+                @if (TempData["Success"] is string okMsg)
+                {
+                    @* Kapatılabilir Bootstrap başarı (success) uyarı kutusu *@
+                    <div class="alert alert-success alert-dismissible fade show">
+                        @* Onay ikonu ve başarı mesajı metni *@
+                        <i class="bi bi-check-circle-fill me-2"></i>@okMsg
+                        @* Bildirim kutusunu kapatmaya yarayan çarpı butonu *@
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+                @* Controller'dan TempData["Error"] ile gelen bir hata mesajı varsa kırmızı bildirim gösterir *@
+                @if (TempData["Error"] is string errMsg)
+                {
+                    @* Kapatılabilir Bootstrap hata (danger) uyarı kutusu *@
+                    <div class="alert alert-danger alert-dismissible fade show">
+                        @* Uyarı üçgeni ikonu ve hata mesajı metni *@
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>@errMsg
+                        @* Bildirim kutusunu kapatmaya yarayan çarpı butonu *@
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+
+                @* Bu layout'u kullanan alt görünüm (View) içeriğinin yerleştirileceği nokta *@
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    @* jQuery kütüphanesini sayfa sonuna yükler *@
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    @* Popper.js dahil Bootstrap 5 JavaScript paketini yükler *@
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @* Önbellek sürüm kontrolü ile projeye özel site.js betiğini yükler *@
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @* Alt görünümlerin isteğe bağlı olarak tanımladığı Scripts bölümünü asenkron olarak ekler *@
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,156 @@
+@* Bu görünümün modelini genel klinik özet istatistiklerini taşıyan GenelOzetRaporDto olarak tanımlar *@
+@model GenelOzetRaporDto
+@* Sayfa başlığını ve ViewBag üzerinden gelen bekleyen randevu listesini hazırlayan Razor bloğu *@
+@{
+    // Tarayıcı sekmesi başlığı için ViewData değerini atar
+    ViewData["Title"] = "Özet Panel";
+    // ViewBag içindeki onay bekleyen randevuları güvenli şekilde listeye dönüştürür, boşsa yeni liste oluşturur
+    var bekleyenler = ViewBag.BekleyenRandevular as List<RandevuDto> ?? [];
+}
+
+@* Sayfanın üst banner alanı: başlık ve canlı ciro raporuna hızlı erişim butonu *@
+<div class="page-banner mb-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+    @* Banner sol tarafındaki rozet ve ana başlık kapsayıcısı *@
+    <div>
+        @* Yönetici bölümünü vurgulayan beyaz rozet etiketi *@
+        <span class="badge bg-white mb-2" style="color:var(--studio-violet);">YÖNETİM MERKEZİ</span>
+        @* Sayfanın ana başlığı *@
+        <h1 class="h2 fw-bold mb-0">Klinik Özet Paneli</h1>
+    </div>
+    @* Canlı ciro ve raporlar sayfasına (Raporlar/Index) yönlendiren kısayol butonu *@
+    <a asp-controller="Raporlar" asp-action="Index" class="btn btn-vet btn-sm">
+        @* Grafik ikonu ve buton metni *@
+        <i class="bi bi-bar-chart-fill me-1"></i>Canlı Ciro Raporu
+    </a>
+</div>
+
+@* Dört adet özet istatistik kartını (KPI) yatay ızgarada gösteren satır *@
+<div class="row g-3 mb-4">
+    @* 1. KPI kartı sütunu: Toplam klinik ve hizmet sayıları *@
+    <div class="col-sm-6 col-xl-3">
+        @* Lavanta pastel temalı istatistik kartı ve iç hizalama gövdesi *@
+        <div class="card stat-card pastel-lavender"><div class="card-body d-flex justify-content-between align-items-center">
+            @* Kart metin alanı *@
+            <div>
+                @* İstatistik alt başlığı *@
+                <div class="small text-muted fw-semibold">Klinik / Hizmet</div>
+                @* Modelden gelen toplam klinik ve toplam hizmet sayısını yan yana yazar *@
+                <div class="fs-2 fw-bold font-display">@Model.ToplamKlinik / @Model.ToplamHizmet</div>
+            </div>
+            @* Sağdaki yuvarlak hastane ikonu balonu *@
+            <span class="icon-bubble bg-white icon-bubble-violet"><i class="bi bi-hospital-fill"></i></span>
+        </div></div>
+    </div>
+    @* 2. KPI kartı sütunu: Toplam veteriner hekim ve kayıtlı evcil hayvan sayıları *@
+    <div class="col-sm-6 col-xl-3">
+        @* Şeftali pastel temalı istatistik kartı ve iç hizalama gövdesi *@
+        <div class="card stat-card pastel-peach"><div class="card-body d-flex justify-content-between align-items-center">
+            @* Kart metin alanı *@
+            <div>
+                @* İstatistik alt başlığı *@
+                <div class="small text-muted fw-semibold">Hekim / Dost</div>
+                @* Modelden gelen toplam veteriner ve toplam evcil hayvan sayısını gösterir *@
+                <div class="fs-2 fw-bold font-display">@Model.ToplamVeteriner / @Model.ToplamEvcilHayvan</div>
+            </div>
+            @* Sağdaki yuvarlak kalp ikonu balonu *@
+            <span class="icon-bubble bg-white icon-bubble-peach"><i class="bi bi-heart-fill"></i></span>
+        </div></div>
+    </div>
+    @* 3. KPI kartı sütunu: Onay bekleyen ve toplam randevu sayıları *@
+    <div class="col-sm-6 col-xl-3">
+        @* Tereyağı sarısı pastel temalı istatistik kartı ve iç hizalama gövdesi *@
+        <div class="card stat-card pastel-butter"><div class="card-body d-flex justify-content-between align-items-center">
+            @* Kart metin alanı *@
+            <div>
+                @* İstatistik alt başlığı *@
+                <div class="small text-muted fw-semibold">Bekleyen / Toplam</div>
+                @* Onay bekleyen randevu sayısını vurgulu, toplam randevu sayısını sönük gösterir *@
+                <div class="fs-2 fw-bold font-display" style="color:#b45309;">@Model.BekleyenRandevu <span class="fs-5 text-muted">/ @Model.ToplamRandevu</span></div>
+            </div>
+            @* Sağdaki yuvarlak kum saati ikonu balonu *@
+            <span class="icon-bubble bg-white icon-bubble-butter"><i class="bi bi-hourglass-split"></i></span>
+        </div></div>
+    </div>
+    @* 4. KPI kartı sütunu: Toplam ciro tutarı *@
+    <div class="col-sm-6 col-xl-3">
+        @* Nane yeşili pastel temalı istatistik kartı ve iç hizalama gövdesi *@
+        <div class="card stat-card pastel-mint"><div class="card-body d-flex justify-content-between align-items-center">
+            @* Kart metin alanı *@
+            <div>
+                @* İstatistik alt başlığı *@
+                <div class="small text-muted fw-semibold">Toplam Ciro</div>
+                @* Toplam ciroyu binlik ayraçlı (N0) ve TL sembolü ile biçimlendirerek yazar *@
+                <div class="fs-2 fw-bold font-display" style="color:#0f766e;">@Model.ToplamCiro.ToString("N0") ₺</div>
+            </div>
+            @* Sağdaki yuvarlak para ikonu balonu *@
+            <span class="icon-bubble bg-white icon-bubble-mint"><i class="bi bi-cash-coin"></i></span>
+        </div></div>
+    </div>
+</div>
+
+@* Onay bekleyen randevuları listeleyen alt kart bileşeni *@
+<div class="card">
+    @* Kart başlığı: bekleyen randevu sayısı ve tüm randevular sayfasına geçiş linki *@
+    <div class="card-header pastel-lavender py-3 px-4 fw-bold d-flex justify-content-between align-items-center">
+        @* Zil ikonu ve dinamik bekleyen randevu adedi *@
+        <span><i class="bi bi-bell-fill me-2" style="color:var(--studio-peach);"></i>Onay Bekleyen Randevular (@bekleyenler.Count)</span>
+        @* Tüm randevu listesine (Randevular/Index) giden buton *@
+        <a asp-controller="Randevular" asp-action="Index" class="btn btn-sm bg-white border">Tüm Randevular</a>
+    </div>
+    @* Kart gövdesi: liste boşsa mesaj, doluysa tablo gösterir *@
+    <div class="card-body p-0">
+        @* Onay bekleyen hiç randevu yoksa bilgi mesajı göster *@
+        @if (!bekleyenler.Any())
+        {
+            @* Boş durum mesajı *@
+            <p class="text-muted text-center py-4 mb-0">Harika! Onay bekleyen randevu bulunmuyor.</p>
+        }
+        else
+        {
+            @* Küçük ekranlarda yatay kaydırma sağlayan tablo kapsayıcısı *@
+            <div class="table-responsive">
+                @* Üzerine gelindiğinde satır vurgulayan randevu tablosu *@
+                <table class="table table-hover align-middle mb-0">
+                    @* Tablo sütun başlıkları *@
+                    <thead>
+                        <tr>
+                            @* Randevu başlangıç tarih ve saati sütunu *@
+                            <th>Tarih &amp; Saat</th>
+                            @* Evcil hayvan ve sahibi sütunu *@
+                            <th>Evcil Hayvan</th>
+                            @* Alınacak hizmet adı sütunu *@
+                            <th>Hizmet</th>
+                            @* İlgili veteriner hekim sütunu *@
+                            <th>Hekim</th>
+                            @* Sağ hizalı detay işlem sütunu *@
+                            <th class="text-end">İşlem</th>
+                        </tr>
+                    </thead>
+                    @* Bekleyen randevuların satır satır basıldığı tablo gövdesi *@
+                    <tbody>
+                        @* Her bir onay bekleyen randevu için döngü başlatır *@
+                        @foreach (var r in bekleyenler)
+                        {
+                            @* Tek bir randevuya ait tablo satırı *@
+                            <tr>
+                                @* Randevu başlangıç zamanını gün.ay.yıl saat:dakika biçiminde gösterir *@
+                                <td class="fw-semibold">@r.BaslangicZamani.ToString("dd.MM.yyyy HH:mm")</td>
+                                @* Evcil hayvan adını kalın, sahibinin adını parantez içinde sönük gösterir *@
+                                <td class="fw-bold">@r.EvcilHayvanAdi <span class="small text-muted fw-normal">(@r.HayvanSahibiAdi)</span></td>
+                                @* Seçilen hizmetin adını yazar *@
+                                <td>@r.HizmetAdi</td>
+                                @* Atanan veteriner hekimin tam adını yazar *@
+                                <td>@r.VeterinerTamAd</td>
+                                @* Sağ hizalı inceleme butonu hücresi *@
+                                <td class="text-end">
+                                    @* İlgili randevunun detay/onay sayfasına (Randevular/Details) ID ile yönlendirir *@
+                                    <a asp-controller="Randevular" asp-action="Details" asp-route-id="@r.Id" class="btn btn-sm btn-vet">İncele</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

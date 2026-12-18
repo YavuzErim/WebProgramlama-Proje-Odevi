@@ -1,0 +1,113 @@
+@* Bu detay görünümünün tek bir RandevuDto nesnesini model olarak aldığını belirtir *@
+@model RandevuDto
+@* Sayfa başlığını ve durum rozetinin Bootstrap sınıfını belirleyen Razor bloğu *@
+@{
+    @* Layout ve tarayıcı sekmesine randevu numarasıyla birlikte başlık atar *@
+    ViewData["Title"] = $"Randevu #{Model.Id}";
+    @* Randevunun durumuna göre uygun Bootstrap rozet renk sınıfını seçer *@
+    var badge = Model.Durum switch
+    {
+        @* Bekleyen randevu için sarı uyarı rengi *@
+        RandevuDurumu.Bekliyor => "bg-warning text-dark",
+        @* Onaylanan randevu için mavi ana renk *@
+        RandevuDurumu.Onaylandi => "bg-primary",
+        @* Tamamlanan randevu için yeşil başarı rengi *@
+        RandevuDurumu.Tamamlandi => "bg-success",
+        @* Reddedilen randevu için kırmızı tehlike rengi *@
+        RandevuDurumu.Reddedildi => "bg-danger",
+        @* Diğer/iptal durumları için gri ikincil renk *@
+        _ => "bg-secondary"
+    };
+}
+
+@* Randevu detay kartını yatayda ortalayan satır *@
+<div class="row justify-content-center">
+    @* Geniş ekranlarda 8 sütun genişliğinde kart alanı *@
+    <div class="col-lg-8">
+        @* Randevu ayrıntı kartı *@
+        <div class="card">
+            @* Kart başlığı: randevu numarası ve mevcut durum rozeti *@
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                @* Takvim onay ikonu ve randevu kimlik numarası *@
+                <h1 class="h5 fw-bold mb-0"><i class="bi bi-calendar-check text-success me-2"></i>Randevu Detayı #@Model.Id</h1>
+                @* Dinamik sınıflı durum rozeti *@
+                <span class="badge @badge fs-6">@Model.DurumMetni</span>
+            </div>
+            @* Kart gövdesi: randevuya ait tüm temel bilgiler ve varsa muayene notu *@
+            <div class="card-body">
+                @* Anahtar-değer çiftleri halinde randevu detaylarını listeleyen tanım listesi *@
+                <dl class="row">
+                    @* Evcil hayvan etiketi *@
+                    <dt class="col-sm-4 text-muted">Evcil Hayvan</dt>
+                    @* Evcil hayvanın adı ve türü *@
+                    <dd class="col-sm-8 fw-semibold">@Model.EvcilHayvanAdi (@Model.EvcilHayvanTuru)</dd>
+
+                    @* Klinik etiketi *@
+                    <dt class="col-sm-4 text-muted">Klinik</dt>
+                    @* Randevunun verildiği klinik adı *@
+                    <dd class="col-sm-8">@Model.KlinikAdi</dd>
+
+                    @* Hizmet etiketi *@
+                    <dt class="col-sm-4 text-muted">Hizmet</dt>
+                    @* Hizmet adı ve dakika cinsinden süresi *@
+                    <dd class="col-sm-8">@Model.HizmetAdi (@Model.SureDakika dk)</dd>
+
+                    @* Veteriner hekim etiketi *@
+                    <dt class="col-sm-4 text-muted">Veteriner Hekim</dt>
+                    @* Hekimin unvanı ve tam adı *@
+                    <dd class="col-sm-8">@Model.VeterinerTamAd</dd>
+
+                    @* Tarih ve saat etiketi *@
+                    <dt class="col-sm-4 text-muted">Tarih &amp; Saat</dt>
+                    @* Başlangıç tarihi-saati ve bitiş saati *@
+                    <dd class="col-sm-8 fw-semibold">@Model.BaslangicZamani.ToString("dd.MM.yyyy HH:mm") - @Model.BitisZamani.ToString("HH:mm")</dd>
+
+                    @* Ücret etiketi *@
+                    <dt class="col-sm-4 text-muted">Ücret</dt>
+                    @* İki ondalıklı formatlanmış hizmet ücreti *@
+                    <dd class="col-sm-8 fw-bold text-success">@Model.Ucret.ToString("N2") ₺</dd>
+
+                    @* Hayvan sahibi notu etiketi *@
+                    <dt class="col-sm-4 text-muted">Hayvan Sahibi Notu</dt>
+                    @* Sahip notu boşsa tire (-), doluysa girilen metni gösterir *@
+                    <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(Model.SahipNotu) ? "-" : Model.SahipNotu)</dd>
+                </dl>
+
+                @* Veteriner hekim tarafından muayene notu girilmişse yeşil vurgulu kutuda gösterir *@
+                @if (!string.IsNullOrWhiteSpace(Model.MuayeneNotu))
+                {
+                    @* Muayene notu bildirim kutusu *@
+                    <div class="alert alert-success border-success mt-3">
+                        @* Medikal defter ikonu ve kutu başlığı *@
+                        <div class="fw-bold mb-1"><i class="bi bi-journal-medical me-1"></i>Veteriner Muayene Notu</div>
+                        @* Kayıtlı muayene notu içeriği *@
+                        <p class="mb-0">@Model.MuayeneNotu</p>
+                    </div>
+                }
+            </div>
+            @* Kart alt bilgisi: listeye dönüş, düzenleme ve iptal etme aksiyonları *@
+            <div class="card-footer bg-white d-flex justify-content-between">
+                @* Randevular listesine (Index) geri dönen buton *@
+                <a asp-action="Index" class="btn btn-light border">Listeye Dön</a>
+                @* Sağ taraftaki durum bağımlı işlem butonları *@
+                <div class="d-flex gap-2">
+                    @* Sadece onay bekleyen randevular için düzenleme bağlantısını gösterir *@
+                    @if (Model.Durum == RandevuDurumu.Bekliyor)
+                    {
+                        @* Randevu düzenleme sayfasına yönlendiren buton *@
+                        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Düzenle</a>
+                    }
+                    @* Bekliyor veya Onaylandı durumundaki randevular için iptal formunu gösterir *@
+                    @if (Model.Durum == RandevuDurumu.Bekliyor || Model.Durum == RandevuDurumu.Onaylandi)
+                    {
+                        @* Randevular/IptalEt POST action'ına istek gönderen iptal formu *@
+                        <form asp-action="IptalEt" asp-route-id="@Model.Id" method="post">
+                            @* Randevuyu iptal eden buton *@
+                            <button type="submit" class="btn btn-outline-danger">Randevuyu İptal Et</button>
+                        </form>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

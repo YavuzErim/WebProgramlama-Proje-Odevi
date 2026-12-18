@@ -1,0 +1,24 @@
+@* Silme onayı için model tipini RandevuDto olarak tanımlar *@
+@model RandevuDto
+@* Tarayıcı başlığını Randevu Sil olarak ayarlar *@
+@{ ViewData["Title"] = "Randevu Sil"; }
+
+@* Silme işlemi uyarısı için kırmızı kenarlıklı 6 sütunluk onay kartı *@
+<div class="card border-danger col-lg-6">
+    @* Kırmızı arka planlı ve beyaz yazılı kart başlığı *@
+    <div class="card-header bg-danger text-white fw-bold">Randevuyu Sil</div>
+    @* Onay sorusu ve silme formunu içeren kart gövdesi *@
+    <div class="card-body">
+        @* Silinecek randevunun numarası, evcil hayvan adı ve tarih-saatini göstererek onay ister *@
+        <p><strong>#@Model.Id</strong> - @Model.EvcilHayvanAdi (@Model.BaslangicZamani.ToString("dd.MM.yyyy HH:mm")) randevusunu silmek istediğinize emin misiniz?</p>
+        @* Silme işlemini HTTP POST ile Delete aksiyonuna gönderen form *@
+        <form asp-action="Delete" method="post">
+            @* Silinecek randevunun kimliğini (Id) gizli alanda taşır *@
+            <input type="hidden" name="id" value="@Model.Id" />
+            @* Silme işlemini onaylayan kırmızı buton *@
+            <button type="submit" class="btn btn-danger">Evet, Sil</button>
+            @* Silmeden vazgeçip randevu listesine (Index) dönen buton *@
+            <a asp-action="Index" class="btn btn-light border">Vazgeç</a>
+        </form>
+    </div>
+</div>

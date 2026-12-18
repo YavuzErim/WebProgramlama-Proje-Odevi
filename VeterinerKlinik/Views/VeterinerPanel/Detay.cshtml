@@ -1,0 +1,151 @@
+@* ============================================================================
+   VeterinerPanel/Detay.cshtml — Hekimin tek bir randevuyu inceleyip onay/red/muayene notu ve aşı geçmişini yönettiği ekran
+   ============================================================================ *@
+@* Seçili randevunun tüm bilgilerini taşıyan RandevuDto modelini bağlar *@
+@model RandevuDto
+@* Sayfa başlığı ve hastanın aşı takvimi verisini hazırlar *@
+@{
+    @* Randevu numarasını içeren dinamik sayfa başlığını ayarlar *@
+    ViewData["Title"] = $"Hekim Randevu Detayı #{Model.Id}";
+    @* Controller tarafından ViewBag ile aktarılan evcil hayvan aşı geçmişini DTO olarak alır *@
+    var asiTakvimi = ViewBag.AsiTakvimi as HayvanAsiTakvimiDto;
+}
+
+@* Sol sütunda randevu detay/işlemleri, sağ sütunda hastanın aşı geçmişi yer alan iki sütunlu düzen *@
+<div class="row g-4">
+    @* Sol sütun (7 birim): randevu bilgileri, onay/red düğmeleri ve muayene notu formu *@
+    <div class="col-lg-7">
+        @* Randevu özet bilgilerini ve durum aksiyonlarını gösteren üst kart *@
+        <div class="card mb-4">
+            @* Kart başlığı: randevu numarası ve mevcut durum rozeti *@
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                @* Randevu kimlik başlığı *@
+                <h1 class="h5 fw-bold mb-0">Randevu #@Model.Id</h1>
+                @* Randevunun okunabilir durum metni rozeti *@
+                <span class="badge bg-info text-dark fs-6">@Model.DurumMetni</span>
+            </div>
+            @* Kart gövdesi: tanım listesi (dl) ile hasta, sahip, hizmet, zaman ve sahip notu *@
+            <div class="card-body">
+                @* Anahtar-değer çiftlerini iki sütunlu ızgarada gösteren tanım listesi *@
+                <dl class="row">
+                    @* Evcil hayvan etiketi *@
+                    <dt class="col-sm-4 text-muted">Evcil Hayvan</dt>
+                    @* Evcil hayvanın adı ve türü *@
+                    <dd class="col-sm-8 fw-semibold">@Model.EvcilHayvanAdi (@Model.EvcilHayvanTuru)</dd>
+
+                    @* Hayvan sahibi etiketi *@
+                    <dt class="col-sm-4 text-muted">Hayvan Sahibi</dt>
+                    @* Hayvan sahibinin tam adı *@
+                    <dd class="col-sm-8">@Model.HayvanSahibiAdi</dd>
+
+                    @* Hizmet etiketi *@
+                    <dt class="col-sm-4 text-muted">Hizmet</dt>
+                    @* Hizmet adı, dakika süresi ve 2 ondalıklı TL ücreti *@
+                    <dd class="col-sm-8">@Model.HizmetAdi (@Model.SureDakika dk - @Model.Ucret.ToString("N2") ₺)</dd>
+
+                    @* Tarih & Saat etiketi *@
+                    <dt class="col-sm-4 text-muted">Tarih &amp; Saat</dt>
+                    @* Randevu başlangıç tarih-saati ve bitiş saati *@
+                    <dd class="col-sm-8 fw-semibold">@Model.BaslangicZamani.ToString("dd.MM.yyyy HH:mm") - @Model.BitisZamani.ToString("HH:mm")</dd>
+
+                    @* Sahip notu etiketi *@
+                    <dt class="col-sm-4 text-muted">Sahip Notu</dt>
+                    @* Hayvan sahibi not bırakmamışsa "-" tire işareti gösterir *@
+                    <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(Model.SahipNotu) ? "-" : Model.SahipNotu)</dd>
+                </dl>
+
+                @* Randevu hâlâ "Bekliyor" durumundaysa hekime Onayla ve Reddet düğmelerini sunar *@
+                @if (Model.Durum == RandevuDurumu.Bekliyor)
+                {
+                    @* Üst çizgiyle ayrılmış onay/red aksiyon formları kapsayıcısı *@
+                    <div class="d-flex gap-2 mt-3 pt-3 border-top">
+                        @* VeterinerPanelController.Onayla aksiyonuna POST göndererek randevuyu onaylar *@
+                        <form asp-action="Onayla" asp-route-id="@Model.Id" method="post">
+                            @* Yeşil Randevuyu Onayla düğmesi *@
+                            <button type="submit" class="btn btn-success"><i class="bi bi-check-lg me-1"></i>Randevuyu Onayla</button>
+                        </form>
+                        @* VeterinerPanelController.Reddet aksiyonuna POST göndererek randevuyu reddeder *@
+                        <form asp-action="Reddet" asp-route-id="@Model.Id" method="post">
+                            @* Kırmızı Randevuyu Reddet düğmesi *@
+                            <button type="submit" class="btn btn-danger"><i class="bi bi-x-lg me-1"></i>Randevuyu Reddet</button>
+                        </form>
+                    </div>
+                }
+            </div>
+        </div>
+
+        @* Randevu Onaylandı veya Tamamlandı durumundaysa muayene notu giriş/güncelleme kartını gösterir *@
+        @if (Model.Durum == RandevuDurumu.Onaylandi || Model.Durum == RandevuDurumu.Tamamlandi)
+        {
+            @* Klinik bulgu ve tedavi önerilerinin kaydedildiği kart *@
+            <div class="card">
+                @* Tıbbi defter ikonlu kart başlığı *@
+                <div class="card-header bg-white fw-bold">
+                    <i class="bi bi-journal-medical text-success me-2"></i>Muayene Notu &amp; Tamamlama
+                </div>
+                @* Muayene notu form gövdesi *@
+                <div class="card-body">
+                    @* MuayeneNotuKaydet aksiyonuna POST göndererek notu kaydeder ve randevuyu Tamamlandı durumuna geçirir *@
+                    <form asp-action="MuayeneNotuKaydet" asp-route-id="@Model.Id" method="post">
+                        @* Çok satırlı muayene bulguları metin alanı grubu *@
+                        <div class="mb-3">
+                            @* Metin kutusu başlık etiketi *@
+                            <label class="form-label fw-semibold">Muayene Bulguları ve Öneriler</label>
+                            @* En fazla 1500 karakterlik zorunlu muayene notu metin kutusu (varsa mevcut notu doldurur) *@
+                            <textarea name="muayeneNotu" class="form-control" rows="4" required maxlength="1500" placeholder="Klinik bulgular, tedavi planı, reçete ve kontrol önerilerini girin...">@Model.MuayeneNotu</textarea>
+                        </div>
+                        @* Kaydet ve Tamamla form gönderme düğmesi *@
+                        <button type="submit" class="btn btn-vet">
+                            @* Kaydet ikonu ve düğme metni *@
+                            <i class="bi bi-save me-1"></i>Muayene Notunu Kaydet ve Tamamla
+                        </button>
+                    </form>
+                </div>
+            </div>
+        }
+    </div>
+
+    @* Sağ sütun (5 birim): muayene edilen evcil hayvanın geçmiş aşı kayıtları kartı *@
+    <div class="col-lg-5">
+        @* Aşı geçmişi bilgi kartı *@
+        <div class="card">
+            @* Kalkan artı ikonu ile hastanın adını gösteren kart başlığı *@
+            <div class="card-header bg-white fw-bold">
+                <i class="bi bi-shield-plus text-success me-2"></i>@Model.EvcilHayvanAdi - Aşı Geçmişi
+            </div>
+            @* Aşı listesi veya boş durum bilgisi *@
+            <div class="card-body">
+                @* Aşı takvimi verisi null ise veya hiç geçmiş aşı kaydı yoksa uyarı metni gösterir *@
+                @if (asiTakvimi == null || !asiTakvimi.GecmisAsilar.Any())
+                {
+                    @* Aşı kaydı bulunamadığını belirten mesaj *@
+                    <p class="text-muted small mb-0">Bu evcil hayvan için aşı kaydı bulunmuyor.</p>
+                }
+                else
+                {
+                    @* Kenarlıksız (flush) Bootstrap liste grubu içinde aşı kayıtları *@
+                    <ul class="list-group list-group-flush small">
+                        @* Hastanın her bir geçmiş aşı kaydı için liste öğesi oluşturur *@
+                        @foreach (var asi in asiTakvimi.GecmisAsilar)
+                        {
+                            @* Tek aşı kaydı satırı *@
+                            <li class="list-group-item px-0">
+                                @* Uygulanan aşının adı *@
+                                <div class="fw-semibold">@asi.AsiAdi</div>
+                                @* Aşının yapıldığı tarih ve varsa bir sonraki doz tarihi (yoksa "-") *@
+                                <div class="text-muted">Yapıldı: @asi.YapildigiTarih.ToString("dd.MM.yyyy") | Sonraki: @(asi.SonrakiDozTarihi?.ToString("dd.MM.yyyy") ?? "-")</div>
+                                @* Aşının güncellik/yaklaşma durumunu gösteren rozet *@
+                                <span class="badge bg-light text-dark border mt-1">@asi.Durum</span>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+            @* Kart altlığı: hekimin randevu listesine geri dönme bağlantısı *@
+            <div class="card-footer bg-white">
+                @* VeterinerPanelController.Index sayfasına dönen düğme *@
+                <a asp-action="Index" class="btn btn-light border btn-sm">&larr; Randevulara Dön</a>
+            </div>
+        </div>
+    </div>
+</div>

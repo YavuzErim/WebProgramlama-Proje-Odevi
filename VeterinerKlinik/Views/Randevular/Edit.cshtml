@@ -1,0 +1,100 @@
+@* Bu randevu düzenleme sayfasının modelinin RandevuFormViewModel olduğunu belirtir *@
+@model RandevuFormViewModel
+@* Sayfa başlığını ayarlayan Razor kod bloğu *@
+@{
+    @* Layout ve tarayıcı sekmesi için sayfa başlığını belirler *@
+    ViewData["Title"] = "Randevu Düzenle";
+}
+
+@* Düzenleme kartını yatayda ortalayan Bootstrap satırı *@
+<div class="row justify-content-center">
+    @* Geniş ekranlarda 7 sütunluk form kapsayıcısı *@
+    <div class="col-lg-7">
+        @* Form kartı *@
+        <div class="card">
+            @* Kart başlığı *@
+            <div class="card-header bg-white py-3">
+                @* Düzenlenen randevunun numarasını içeren başlık *@
+                <h1 class="h4 fw-bold mb-0">Randevu Düzenle #@Model.Id</h1>
+            </div>
+            @* Kart gövdesi *@
+            <div class="card-body p-4">
+                @* RandevularController.Edit POST action'ına güncellenmiş randevu verisini gönderen form *@
+                <form asp-action="Edit" method="post">
+                    @* Güncellenecek randevunun kimliğini (Id) taşıyan gizli alan *@
+                    <input type="hidden" asp-for="Id" />
+                    @* Randevunun bağlı olduğu evcil hayvanın kimliğini koruyan gizli alan *@
+                    <input type="hidden" asp-for="EvcilHayvanId" />
+                    @* Model geneli (ör. saat çakışması) doğrulama hatalarını gösteren uyarı kutusu *@
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+
+                    @* Hizmet değiştirme alanı *@
+                    <div class="mb-3">
+                        @* HizmetId etiketi *@
+                        <label asp-for="HizmetId" class="form-label fw-semibold"></label>
+                        @* Mevcut hizmetler arasından seçim yapılan açılır liste *@
+                        <select asp-for="HizmetId" asp-items="Model.Hizmetler" class="form-select"></select>
+                        @* Hizmet doğrulama hatası *@
+                        <span asp-validation-for="HizmetId" class="text-danger small"></span>
+                    </div>
+
+                    @* Veteriner hekim değiştirme alanı *@
+                    <div class="mb-3">
+                        @* VeterinerId etiketi *@
+                        <label asp-for="VeterinerId" class="form-label fw-semibold"></label>
+                        @* Veteriner hekimler listesinden seçim yapılan açılır kutu *@
+                        <select asp-for="VeterinerId" asp-items="Model.Veterinerler" class="form-select"></select>
+                        @* Veteriner doğrulama hatası *@
+                        <span asp-validation-for="VeterinerId" class="text-danger small"></span>
+                    </div>
+
+                    @* Randevu tarihi ve saati yan yana satırı *@
+                    <div class="row g-3 mb-3">
+                        @* Randevu tarihi sütunu *@
+                        <div class="col-md-6">
+                            @* Tarih etiketi *@
+                            <label asp-for="Tarih" class="form-label fw-semibold"></label>
+                            @* Geçmiş tarihleri engelleyen (min=bugün) tarih giriş alanı *@
+                            <input asp-for="Tarih" type="date" class="form-control" min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                            @* Tarih doğrulama hatası *@
+                            <span asp-validation-for="Tarih" class="text-danger small"></span>
+                        </div>
+                        @* Randevu saati sütunu *@
+                        <div class="col-md-6">
+                            @* Saat etiketi *@
+                            <label asp-for="Saat" class="form-label fw-semibold"></label>
+                            @* Randevu saati giriş alanı *@
+                            <input asp-for="Saat" type="time" class="form-control" />
+                            @* Saat doğrulama hatası *@
+                            <span asp-validation-for="Saat" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    @* Hayvan sahibi notu düzenleme alanı *@
+                    <div class="mb-4">
+                        @* SahipNotu etiketi *@
+                        <label asp-for="SahipNotu" class="form-label fw-semibold"></label>
+                        @* Çok satırlı not metin alanı *@
+                        <textarea asp-for="SahipNotu" class="form-control" rows="3"></textarea>
+                        @* SahipNotu doğrulama hatası *@
+                        <span asp-validation-for="SahipNotu" class="text-danger small"></span>
+                    </div>
+
+                    @* Form aksiyon butonları: İptal ve Güncelle *@
+                    <div class="d-flex justify-content-end gap-2">
+                        @* Değişiklik yapmadan randevu listesine dönen bağlantı *@
+                        <a asp-action="Index" class="btn btn-light border">İptal</a>
+                        @* Güncellenen randevu bilgilerini gönderen buton *@
+                        <button type="submit" class="btn btn-vet px-4">Güncelle</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* İstemci tarafı doğrulama betiklerini Scripts bölümüne dahil eder *@
+@section Scripts {
+    @* jQuery Validation partial görünümü *@
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,148 @@
+@* Bu düzenleme sayfasının modelinin EvcilHayvanFormViewModel olduğunu belirtir *@
+@model EvcilHayvanFormViewModel
+@* Sayfa başlığını ayarlayan Razor bloğu *@
+@{
+    @* Tarayıcı sekmesi ve sayfa başlığı metnini tanımlar *@
+    ViewData["Title"] = "Evcil Hayvan Düzenle";
+}
+
+@* Düzenleme kartını sayfa ortasında konumlandıran Bootstrap satırı *@
+<div class="row justify-content-center">
+    @* Geniş ekranlarda 7 sütunluk form kapsayıcısı *@
+    <div class="col-lg-7">
+        @* Form kartı *@
+        <div class="card">
+            @* Kart başlığı *@
+            <div class="card-header bg-white py-3">
+                @* Sayfanın ana başlığı *@
+                <h1 class="h4 fw-bold mb-0">Evcil Hayvan Bilgilerini Düzenle</h1>
+            </div>
+            @* Kart gövdesi *@
+            <div class="card-body p-4">
+                @* EvcilHayvanlarController.Edit POST action'ına dosya yüklemeli güncelleme formu *@
+                <form asp-action="Edit" method="post" enctype="multipart/form-data">
+                    @* Güncellenecek evcil hayvanın kimliğini (Id) taşıyan gizli alan *@
+                    <input type="hidden" asp-for="Id" />
+                    @* Yeni fotoğraf yüklenmezse mevcut fotoğraf yolunu korumak için gizli alan *@
+                    <input type="hidden" asp-for="MevcutFotografYolu" />
+                    @* Model geneli doğrulama hatalarını listeleyen uyarı kutusu *@
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+
+                    @* Birinci satır: Hayvan adı ve türü *@
+                    <div class="row g-3 mb-3">
+                        @* Hayvan adı sütunu *@
+                        <div class="col-md-6">
+                            @* Ad alanı etiketi *@
+                            <label asp-for="Ad" class="form-label fw-semibold"></label>
+                            @* Mevcut adı düzenlemeye açan metin girişi *@
+                            <input asp-for="Ad" class="form-control" />
+                            @* Ad alanı doğrulama hatası *@
+                            <span asp-validation-for="Ad" class="text-danger small"></span>
+                        </div>
+                        @* Hayvan türü sütunu *@
+                        <div class="col-md-6">
+                            @* Tür alanı etiketi *@
+                            <label asp-for="Tur" class="form-label fw-semibold"></label>
+                            @* Mevcut türü düzenlemeye açan metin girişi *@
+                            <input asp-for="Tur" class="form-control" />
+                            @* Tür alanı doğrulama hatası *@
+                            <span asp-validation-for="Tur" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    @* İkinci satır: Irk ve cinsiyet *@
+                    <div class="row g-3 mb-3">
+                        @* Irk sütunu *@
+                        <div class="col-md-6">
+                            @* Irk alanı etiketi *@
+                            <label asp-for="Irk" class="form-label fw-semibold"></label>
+                            @* Mevcut ırk bilgisini düzenleyen metin kutusu *@
+                            <input asp-for="Irk" class="form-control" />
+                            @* Irk alanı doğrulama hatası *@
+                            <span asp-validation-for="Irk" class="text-danger small"></span>
+                        </div>
+                        @* Cinsiyet sütunu *@
+                        <div class="col-md-6">
+                            @* Cinsiyet alanı etiketi *@
+                            <label asp-for="Cinsiyet" class="form-label fw-semibold"></label>
+                            @* Cinsiyet açılır seçim kutusu *@
+                            <select asp-for="Cinsiyet" class="form-select">
+                                @* Boş/belirtilmedi seçeneği *@
+                                <option value="">Belirtilmedi</option>
+                                @* Dişi seçeneği *@
+                                <option value="Dişi">Dişi</option>
+                                @* Erkek seçeneği *@
+                                <option value="Erkek">Erkek</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    @* Üçüncü satır: Doğum tarihi ve kilo *@
+                    <div class="row g-3 mb-3">
+                        @* Doğum tarihi sütunu *@
+                        <div class="col-md-6">
+                            @* Doğum tarihi etiketi *@
+                            <label asp-for="DogumTarihi" class="form-label fw-semibold"></label>
+                            @* Tarih giriş alanı *@
+                            <input asp-for="DogumTarihi" type="date" class="form-control" />
+                            @* Doğum tarihi doğrulama hatası *@
+                            <span asp-validation-for="DogumTarihi" class="text-danger small"></span>
+                        </div>
+                        @* Kilo sütunu *@
+                        <div class="col-md-6">
+                            @* Kilo etiketi *@
+                            <label asp-for="KiloKg" class="form-label fw-semibold"></label>
+                            @* 0.05 adımlı sayısal kilo giriş alanı *@
+                            <input asp-for="KiloKg" type="number" step="0.05" class="form-control" />
+                            @* Kilo doğrulama hatası *@
+                            <span asp-validation-for="KiloKg" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    @* Fotoğraf güncelleme bölümü *@
+                    <div class="mb-3">
+                        @* Yeni fotoğraf dosyası etiketi *@
+                        <label asp-for="FotografDosyasi" class="form-label fw-semibold"></label>
+                        @* Hayvanın hali hazırda kayıtlı bir fotoğrafı varsa önizleme olarak gösterir *@
+                        @if (!string.IsNullOrWhiteSpace(Model.MevcutFotografYolu))
+                        {
+                            @* Mevcut fotoğraf önizleme kapsayıcısı *@
+                            <div class="mb-2">
+                                @* Mevcut profil görseli *@
+                                <img src="@Model.MevcutFotografYolu" alt="@Model.Ad" class="pet-avatar" />
+                            </div>
+                        }
+                        @* İsteğe bağlı yeni fotoğraf seçmek için dosya girişi *@
+                        <input asp-for="FotografDosyasi" type="file" class="form-control" accept=".jpg,.jpeg,.png,.webp,.gif" />
+                        @* Fotoğraf doğrulama hatası *@
+                        <span asp-validation-for="FotografDosyasi" class="text-danger small"></span>
+                    </div>
+
+                    @* Özel notlar düzenleme alanı *@
+                    <div class="mb-4">
+                        @* Notlar etiketi *@
+                        <label asp-for="Notlar" class="form-label fw-semibold"></label>
+                        @* Çok satırlı not metin alanı *@
+                        <textarea asp-for="Notlar" class="form-control" rows="3"></textarea>
+                        @* Notlar doğrulama hatası *@
+                        <span asp-validation-for="Notlar" class="text-danger small"></span>
+                    </div>
+
+                    @* Form alt aksiyon butonları *@
+                    <div class="d-flex justify-content-end gap-2">
+                        @* Değişiklikleri kaydetmeden listeye dönen iptal bağlantısı *@
+                        <a asp-action="Index" class="btn btn-light border">İptal</a>
+                        @* Güncellenmiş bilgileri gönderen buton *@
+                        <button type="submit" class="btn btn-vet px-4">Güncelle</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* İstemci tarafı doğrulama betiklerini Scripts bölümüne dahil eder *@
+@section Scripts {
+    @* jQuery Validation partial görünümü *@
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,161 @@
+@* Bu sayfanın modelinin EvcilHayvan nesnelerinden oluşan bir liste olduğunu belirtir *@
+@model List<EvcilHayvan>
+@* Sayfa ayarlarını ve kart arka plan renk dizisini tanımlayan Razor kod bloğu *@
+@{
+    @* Tarayıcı sekmesi ve layout başlığı için sayfa adını ayarlar *@
+    ViewData["Title"] = "Dostlarım";
+    @* Evcil hayvan kartlarının başlıklarında sırayla kullanılacak pastel renk sınıflarını tanımlar *@
+    string[] cardBgs = ["pastel-lavender", "pastel-peach", "pastel-mint", "pastel-butter"];
+}
+
+@* Sayfanın üst banner alanı: başlık, açıklama, arama kutusu ve yeni kayıt butonunu barındırır *@
+<div class="page-banner d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    @* Sol taraf: rozet, ana başlık ve alt açıklama metni *@
+    <div>
+        @* Bölüm kategorisini gösteren beyaz rozet *@
+        <span class="badge bg-white mb-2" style="color:var(--studio-peach);">PATİ PROFİLLERİ</span>
+        @* Sayfanın ana başlığı *@
+        <h1 class="h2 fw-bold mb-1">Evcil Hayvanlarım</h1>
+        @* Sayfanın amacını özetleyen açıklama paragrafı *@
+        <p class="text-muted mb-0">Kayıtlı dostlarınızın sağlık profilleri, aşı geçmişi ve randevuları</p>
+    </div>
+    @* Sağ taraf: canlı arama alanı ve yeni evcil hayvan ekleme bağlantısı *@
+    <div class="d-flex flex-wrap gap-2">
+        @* .pet-card-col sınıfına sahip kartları istemci tarafında filtreleyen arama kutusu *@
+        <input type="search" class="form-control" style="width:220px;" placeholder="Hayvan ara..." data-studio-search=".pet-card-col" />
+        @* Yeni evcil hayvan oluşturma sayfasına (Create action) yönlendiren buton *@
+        <a asp-action="Create" class="btn btn-vet">
+            @* Artı simgesi ve buton metni *@
+            <i class="bi bi-plus-lg me-1"></i>Yeni Dost Ekle
+        </a>
+    </div>
+</div>
+
+@* Modelde hiç evcil hayvan kaydı yoksa boş durum (empty state) kartını gösterir *@
+@if (!Model.Any())
+{
+    @* Ortalanmış boş durum bildirim kartı *@
+    <div class="card text-center py-5">
+        @* Kart gövdesi *@
+        <div class="card-body">
+            @* Şeftali renkli yuvarlak kalp simgesi kapsayıcısı *@
+            <div class="icon-bubble icon-bubble-peach mx-auto mb-3" style="width:72px;height:72px;font-size:2rem;">
+                @* Kalp ikonu *@
+                <i class="bi bi-heart-fill"></i>
+            </div>
+            @* Kayıt bulunmadığını bildiren başlık *@
+            <h2 class="h4 fw-bold">Henüz kayıtlı dostunuz yok</h2>
+            @* Kullanıcıyı ilk hayvanını eklemeye yönlendiren açıklama metni *@
+            <p class="text-muted">Aşı takvimi oluşturmak ve randevu almak için ilk evcil hayvanınızı ekleyin.</p>
+            @* İlk evcil hayvan ekleme formuna yönlendiren buton *@
+            <a asp-action="Create" class="btn btn-vet">İlk Hayvanı Ekle</a>
+        </div>
+    </div>
+}
+else
+{
+    @* En az bir evcil hayvan varsa kartları ızgara (grid) düzeninde listeler *@
+    <div class="row g-4">
+        @* Kartlara sırayla pastel arka plan atamak için sayaç değişkeni oluşturur *@
+        @{ var idx = 0; }
+        @* Modeldeki her bir evcil hayvan kaydı için kart oluşturur *@
+        @foreach (var h in Model)
+        {
+            @* Modulo işlemiyle kart dizisinden sıradaki arka plan sınıfını seçer *@
+            var bg = cardBgs[idx++ % cardBgs.Length];
+            @* Duyarlı sütun kapsayıcısı; canlı arama hedefi olarak pet-card-col sınıfını taşır *@
+            <div class="col-md-6 col-lg-4 pet-card-col">
+                @* Hover efektli ve tam yükseklikli evcil hayvan kartı *@
+                <div class="card card-hover h-100">
+                    @* Kartın renkli üst bölümü: avatar ve temel kimlik bilgilerini içerir *@
+                    <div class="p-4 @bg d-flex align-items-center gap-3">
+                        @* Hayvanın fotoğraf yolu doluysa profil fotoğrafını gösterir *@
+                        @if (!string.IsNullOrWhiteSpace(h.FotografYolu))
+                        {
+                            @* Evcil hayvanın kayıtlı profil görseli *@
+                            <img src="@h.FotografYolu" alt="@h.Ad" class="pet-avatar" />
+                        }
+                        else
+                        {
+                            @* Fotoğraf yoksa hayvan adının ilk harfini gösteren yuvarlak yer tutucu *@
+                            <div class="pet-avatar bg-white d-flex align-items-center justify-content-center fs-2 fw-bold font-display" style="color:var(--studio-violet);">
+                                @* Hayvan adının baş harfini yazdırır *@
+                                @h.Ad[0]
+                            </div>
+                        }
+                        @* Tür, ad, ırk, cinsiyet ve (Admin için) sahip bilgisini içeren alan *@
+                        <div>
+                            @* Evcil hayvanın türünü gösteren rozet *@
+                            <span class="badge bg-white text-dark mb-1">@h.Tur</span>
+                            @* Evcil hayvanın adını gösteren başlık *@
+                            <h2 class="h4 fw-bold mb-0">@h.Ad</h2>
+                            @* Irk bilgisini ve varsa cinsiyet bilgisini nokta ile ayırarak gösterir *@
+                            <div class="small" style="color:var(--studio-muted);">@h.Irk @(string.IsNullOrWhiteSpace(h.Cinsiyet) ? "" : $"· {h.Cinsiyet}")</div>
+                            @* Giriş yapan kullanıcı Admin rolündeyse ve sahip bilgisi yüklüyse sahibinin adını gösterir *@
+                            @if (User.IsInRole(Roles.Admin) && h.Sahip != null)
+                            {
+                                @* Hayvan sahibinin ad-soyad bilgisi *@
+                                <div class="small fw-semibold mt-1" style="color:var(--studio-violet);">Sahip: @h.Sahip.AdSoyad</div>
+                            }
+                        </div>
+                    </div>
+
+                    @* Kart gövdesi: özet istatistik kutuları ve işlem butonlarını içerir *@
+                    <div class="card-body p-4 d-flex flex-column">
+                        @* Doğum tarihi, kilo, aşı sayısı ve randevu sayısını 2x2 grid halinde gösterir *@
+                        <div class="row g-2 small mb-4">
+                            @* Doğum tarihi bilgi kutusu sütunu *@
+                            <div class="col-6">
+                                @* Açık gri arka planlı doğum tarihi kutusu *@
+                                <div class="p-2 rounded-3 bg-light">
+                                    @* Doğum etiketi *@
+                                    <div class="text-muted" style="font-size:.72rem;">DOĞUM</div>
+                                    @* Doğum tarihini gün.ay.yıl biçiminde yazdırır *@
+                                    <div class="fw-bold">@h.DogumTarihi.ToString("dd.MM.yyyy")</div>
+                                </div>
+                            </div>
+                            @* Kilo bilgi kutusu sütunu *@
+                            <div class="col-6">
+                                @* Açık gri arka planlı kilo kutusu *@
+                                <div class="p-2 rounded-3 bg-light">
+                                    @* Kilo etiketi *@
+                                    <div class="text-muted" style="font-size:.72rem;">KİLO</div>
+                                    @* Kiloyu iki ondalık basamakla kg cinsinden gösterir *@
+                                    <div class="fw-bold">@h.KiloKg.ToString("N2") kg</div>
+                                </div>
+                            </div>
+                            @* Aşı sayısı bilgi kutusu sütunu *@
+                            <div class="col-6">
+                                @* Nane yeşili pastel kutu *@
+                                <div class="p-2 rounded-3 pastel-mint">
+                                    @* Hayvana ait toplam aşı kaydı sayısını kalkan ikonuyla gösterir *@
+                                    <div class="fw-bold" style="color:var(--studio-mint);"><i class="bi bi-shield-check me-1"></i>@h.AsiKayitlari.Count Aşı</div>
+                                </div>
+                            </div>
+                            @* Randevu sayısı bilgi kutusu sütunu *@
+                            <div class="col-6">
+                                @* Lavanta pastel kutu *@
+                                <div class="p-2 rounded-3 pastel-lavender">
+                                    @* Hayvana ait toplam randevu sayısını takvim ikonuyla gösterir *@
+                                    <div class="fw-bold" style="color:var(--studio-violet);"><i class="bi bi-calendar2-heart me-1"></i>@h.Randevular.Count Randevu</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        @* Kartın alt kısmındaki hızlı işlem butonları çubuğu *@
+                        <div class="d-flex flex-wrap gap-2 mt-auto pt-2 border-top">
+                            @* Hayvanın detay/profil sayfasına yönlendiren buton *@
+                            <a asp-action="Details" asp-route-id="@h.Id" class="btn btn-sm btn-outline-vet flex-grow-1">Profil</a>
+                            @* Bu hayvan seçili olacak şekilde yeni randevu oluşturma sayfasına yönlendiren buton *@
+                            <a asp-controller="Randevular" asp-action="Create" asp-route-hayvanId="@h.Id" class="btn btn-sm btn-vet">Randevu Al</a>
+                            @* Hayvan bilgilerini düzenleme sayfasına yönlendiren ikonlu buton *@
+                            <a asp-action="Edit" asp-route-id="@h.Id" class="btn btn-sm btn-light border" title="Düzenle"><i class="bi bi-pencil"></i></a>
+                            @* Hayvan kaydını silme onay sayfasına yönlendiren ikonlu buton *@
+                            <a asp-action="Delete" asp-route-id="@h.Id" class="btn btn-sm btn-outline-danger" title="Sil"><i class="bi bi-trash"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

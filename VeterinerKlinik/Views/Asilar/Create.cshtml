@@ -1,0 +1,109 @@
+@* Bu oluşturma formunun modelinin AsiKaydiFormViewModel olduğunu belirtir *@
+@model AsiKaydiFormViewModel
+@* Sayfa başlığını ayarlayan Razor bloğu *@
+@{
+    @* Layout ve tarayıcı sekmesi için sayfa başlığını tanımlar *@
+    ViewData["Title"] = "Yeni Aşı Kaydı";
+}
+
+@* Form kartını yatayda ortalayan Bootstrap satırı *@
+<div class="row justify-content-center">
+    @* Geniş ekranlarda 6 sütunluk orta form alanı *@
+    <div class="col-lg-6">
+        @* Form kartı *@
+        <div class="card">
+            @* Kart başlığı *@
+            <div class="card-header bg-white py-3">
+                @* Sayfanın ana başlığı *@
+                <h1 class="h4 fw-bold mb-0">Yeni Aşı Kaydı Ekle</h1>
+            </div>
+            @* Kart gövdesi *@
+            <div class="card-body p-4">
+                @* AsilarController.Create POST action'ına veri gönderen form *@
+                <form asp-action="Create" method="post">
+                    @* Model geneli doğrulama hatalarını gösteren özet uyarı alanı *@
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+
+                    @* Aşının uygulanacağı evcil hayvanı seçme alanı *@
+                    <div class="mb-3">
+                        @* EvcilHayvanId alanı etiketi *@
+                        <label asp-for="EvcilHayvanId" class="form-label fw-semibold"></label>
+                        @* Model.EvcilHayvanlar listesinden doldurulan hayvan seçim kutusu *@
+                        <select asp-for="EvcilHayvanId" asp-items="Model.EvcilHayvanlar" class="form-select">
+                            @* Varsayılan boş seçim öğesi *@
+                            <option value="">Evcil hayvan seçiniz...</option>
+                        </select>
+                        @* Evcil hayvan seçimi doğrulama hatası *@
+                        <span asp-validation-for="EvcilHayvanId" class="text-danger small"></span>
+                    </div>
+
+                    @* Aşı adı giriş alanı *@
+                    <div class="mb-3">
+                        @* Aşı adı etiketi *@
+                        <label asp-for="AsiAdi" class="form-label fw-semibold"></label>
+                        @* Aşı adını almak için örnekli metin kutusu *@
+                        <input asp-for="AsiAdi" class="form-control" placeholder="Ör. Kuduz Aşısı, Karma Aşı" />
+                        @* Aşı adı doğrulama hatası *@
+                        <span asp-validation-for="AsiAdi" class="text-danger small"></span>
+                    </div>
+
+                    @* Yapıldığı tarih ve sonraki doz tarihi yan yana satırı *@
+                    <div class="row g-3 mb-3">
+                        @* Yapıldığı tarih sütunu *@
+                        <div class="col-md-6">
+                            @* Yapıldığı tarih etiketi *@
+                            <label asp-for="YapildigiTarih" class="form-label fw-semibold"></label>
+                            @* Aşının uygulandığı günü seçen tarih girişi *@
+                            <input asp-for="YapildigiTarih" type="date" class="form-control" />
+                            @* Yapıldığı tarih doğrulama hatası *@
+                            <span asp-validation-for="YapildigiTarih" class="text-danger small"></span>
+                        </div>
+                        @* Sonraki doz tarihi sütunu *@
+                        <div class="col-md-6">
+                            @* Sonraki doz tarihi etiketi *@
+                            <label asp-for="SonrakiDozTarihi" class="form-label fw-semibold"></label>
+                            @* Hatırlatma için isteğe bağlı sonraki doz tarih seçicisi *@
+                            <input asp-for="SonrakiDozTarihi" type="date" class="form-control" />
+                            @* Sonraki doz tarihi doğrulama hatası *@
+                            <span asp-validation-for="SonrakiDozTarihi" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    @* Uygulayan veteriner hekim adı alanı *@
+                    <div class="mb-3">
+                        @* Veteriner adı etiketi *@
+                        <label asp-for="VeterinerAdi" class="form-label fw-semibold"></label>
+                        @* İsteğe bağlı veteriner hekim metin kutusu *@
+                        <input asp-for="VeterinerAdi" class="form-control" placeholder="Uygulayan hekim (isteğe bağlı)" />
+                        @* Veteriner adı doğrulama hatası *@
+                        <span asp-validation-for="VeterinerAdi" class="text-danger small"></span>
+                    </div>
+
+                    @* Ek notlar alanı *@
+                    <div class="mb-4">
+                        @* Notlar etiketi *@
+                        <label asp-for="Notlar" class="form-label fw-semibold"></label>
+                        @* Aşıyla ilgili açıklama ve yan etki notları için çok satırlı metin alanı *@
+                        <textarea asp-for="Notlar" class="form-control" rows="3"></textarea>
+                        @* Notlar doğrulama hatası *@
+                        <span asp-validation-for="Notlar" class="text-danger small"></span>
+                    </div>
+
+                    @* Alt aksiyon butonları: İptal ve Kaydet *@
+                    <div class="d-flex justify-content-end gap-2">
+                        @* Kaydetmeden aşı listesine dönen bağlantı *@
+                        <a asp-action="Index" class="btn btn-light border">İptal</a>
+                        @* Yeni aşı kaydını gönderen buton *@
+                        <button type="submit" class="btn btn-vet px-4">Kaydet</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* İstemci tarafı form doğrulama betiklerini Scripts bölümüne ekler *@
+@section Scripts {
+    @* jQuery unobtrusive validation partial görünümü *@
+    <partial name="_ValidationScriptsPartial" />
+}

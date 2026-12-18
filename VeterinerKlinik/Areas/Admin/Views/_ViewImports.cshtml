@@ -1,0 +1,15 @@
+@* Admin alanındaki tüm Razor görünümleri için ortak ad alanlarını ve Tag Helper'ları tanımlar *@
+@* Projenin kök ad alanını tüm Admin görünümlerine dahil eder *@
+@using VeterinerKlinik
+@* Veritabanı varlık modellerine (Klinik, Hizmet, Veteriner vb.) doğrudan erişim sağlar *@
+@using VeterinerKlinik.Models
+@* Veri transfer nesnelerini (DTO) görünümlerde doğrudan kullanılabilir hale getirir *@
+@using VeterinerKlinik.DTOs
+@* Görünüm modellerini (ViewModel) Admin sayfalarına dahil eder *@
+@using VeterinerKlinik.ViewModels
+@* Güvenlik ve yetkilendirme yardımcı sınıflarını görünümlerde erişilebilir kılar *@
+@using VeterinerKlinik.Security
+@* Servis uygulama katmanındaki türleri görünümlere dahil eder *@
+@using VeterinerKlinik.Services.Implementations
+@* ASP.NET Core MVC yerleşik Tag Helper'larını (asp-action, asp-for vb.) tüm Admin görünümlerinde etkinleştirir *@
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers

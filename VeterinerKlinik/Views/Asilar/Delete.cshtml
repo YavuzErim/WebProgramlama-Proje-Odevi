@@ -1,0 +1,33 @@
+@* Silme onayı alınacak AsiKaydi nesnesini model olarak alır *@
+@model AsiKaydi
+@* Sayfa başlığını belirleyen Razor bloğu *@
+@{
+    @* Tarayıcı sekmesi ve layout başlığını ayarlar *@
+    ViewData["Title"] = "Aşı Kaydı Sil";
+}
+
+@* Onay kartını yatayda ortalayan satır *@
+<div class="row justify-content-center">
+    @* Orta genişlikte kart sütunu *@
+    <div class="col-md-6">
+        @* Silme uyarısını vurgulayan kırmızı kenarlıklı kart *@
+        <div class="card border-danger">
+            @* Kırmızı arka planlı kart başlığı *@
+            <div class="card-header bg-danger text-white fw-bold">Aşı Kaydını Sil</div>
+            @* Kart gövdesi: silinecek kayıt özeti ve onay butonları *@
+            <div class="card-body">
+                @* Hangi hayvanın hangi tarihli aşısının silineceğini açıkça belirterek onay ister *@
+                <p><strong>@Model.EvcilHayvan?.Ad</strong> için kaydedilen <strong>@Model.AsiAdi</strong> (@Model.YapildigiTarih.ToString("dd.MM.yyyy")) kaydını silmek istediğinize emin misiniz?</p>
+                @* AsilarController.Delete POST action'ına silme isteği gönderen form *@
+                <form asp-action="Delete" method="post" class="d-flex justify-content-end gap-2">
+                    @* Silinecek aşı kaydının kimliğini (id) sunucuya ileten gizli input *@
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    @* Silme işleminden vazgeçip listeye dönen buton *@
+                    <a asp-action="Index" class="btn btn-light border">Vazgeç</a>
+                    @* Kaydı kalıcı olarak silen onay butonu *@
+                    <button type="submit" class="btn btn-danger">Evet, Sil</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

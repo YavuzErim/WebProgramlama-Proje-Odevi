@@ -1,0 +1,255 @@
+@* Bu yeni randevu oluşturma sayfasının modelinin RandevuFormViewModel olduğunu belirtir *@
+@model RandevuFormViewModel
+@* Sayfa başlığını belirleyen Razor bloğu *@
+@{
+    @* Tarayıcı sekmesi ve layout başlığını ayarlar *@
+    ViewData["Title"] = "Yeni Randevu Al";
+}
+
+@* Sayfanın üst banner alanı: akıllı randevu rozeti, başlık ve kullanım yönlendirmesi *@
+<div class="page-banner mb-4">
+    @* Çakışmasız randevu özelliğini vurgulayan rozet *@
+    <span class="badge bg-white mb-2" style="color:var(--studio-violet);">ÇAKIŞMASIZ AKILLI RANDEVU</span>
+    @* Sayfanın ana başlığı *@
+    <h1 class="h2 fw-bold mb-1">Yeni Randevu Oluştur</h1>
+    @* Kullanıcıya sol form ve sağ canlı panelin birlikte nasıl çalıştığını anlatan açıklama *@
+    <p class="text-muted mb-0">Hizmet ve tarih seçin; sağdaki canlı panelden uygun hekim ve saate tek tıkla dokunun.</p>
+</div>
+
+@* İki sütunlu düzen: solda randevu formu, sağda REST API tabanlı canlı uygun saat paneli *@
+<div class="row g-4">
+    @* Sol sütun: 1. Adım - Randevu bilgileri formu *@
+    <div class="col-lg-6">
+        @* Form kartı *@
+        <div class="card">
+            @* Kart başlığı *@
+            <div class="card-header pastel-lavender py-3 px-4 fw-bold">
+                @* 1 numaralı adım ikonu ve başlık *@
+                <i class="bi bi-1-circle-fill me-2" style="color:var(--studio-violet);"></i>Randevu Bilgileri
+            </div>
+            @* Kart gövdesi *@
+            <div class="card-body p-4">
+                @* RandevularController.Create POST action'ına veri gönderen form *@
+                <form asp-action="Create" method="post" id="randevuForm">
+                    @* Model geneli (ör. saat çakışması) doğrulama hatalarını gösteren uyarı kutusu *@
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+
+                    @* Randevu alınacak evcil hayvanı seçme alanı *@
+                    <div class="mb-3">
+                        @* EvcilHayvanId etiketi *@
+                        <label asp-for="EvcilHayvanId" class="form-label fw-semibold"></label>
+                        @* Kullanıcının kayıtlı evcil hayvanlarını listeleyen açılır kutu *@
+                        <select asp-for="EvcilHayvanId" asp-items="Model.EvcilHayvanlar" class="form-select">
+                            @* Varsayılan boş seçim *@
+                            <option value="">Evcil hayvan seçiniz...</option>
+                        </select>
+                        @* Evcil hayvan seçimi doğrulama hatası *@
+                        <span asp-validation-for="EvcilHayvanId" class="text-danger small"></span>
+                    </div>
+
+                    @* Alınacak veteriner hizmetini seçme alanı *@
+                    <div class="mb-3">
+                        @* HizmetId etiketi *@
+                        <label asp-for="HizmetId" class="form-label fw-semibold"></label>
+                        @* Değiştiğinde JS ile canlı uygun saatleri tetikleyen hizmet açılır kutusu *@
+                        <select asp-for="HizmetId" asp-items="Model.Hizmetler" class="form-select" id="hizmetSelect">
+                            @* Varsayılan boş seçim *@
+                            <option value="">Hizmet seçiniz...</option>
+                        </select>
+                        @* Hizmet seçimi doğrulama hatası *@
+                        <span asp-validation-for="HizmetId" class="text-danger small"></span>
+                    </div>
+
+                    @* Tarih ve saat alanları yan yana satırı *@
+                    <div class="row g-3 mb-3">
+                        @* Randevu tarihi sütunu *@
+                        <div class="col-md-6">
+                            @* Tarih etiketi *@
+                            <label asp-for="Tarih" class="form-label fw-semibold"></label>
+                            @* Geçmiş gün seçimini engellemek için min attribute'u bugüne ayarlı tarih seçici *@
+                            <input asp-for="Tarih" type="date" class="form-control" id="tarihInput" min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                            @* Tarih doğrulama hatası *@
+                            <span asp-validation-for="Tarih" class="text-danger small"></span>
+                        </div>
+                        @* Randevu saati sütunu *@
+                        <div class="col-md-6">
+                            @* Saat etiketi *@
+                            <label asp-for="Saat" class="form-label fw-semibold"></label>
+                            @* Manuel girilebilen veya sağdaki saat chip'ine tıklandığında otomatik dolan saat girişi *@
+                            <input asp-for="Saat" type="time" class="form-control" id="saatInput" />
+                            @* Saat doğrulama hatası *@
+                            <span asp-validation-for="Saat" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    @* Veteriner hekim seçme alanı *@
+                    <div class="mb-3">
+                        @* VeterinerId etiketi *@
+                        <label asp-for="VeterinerId" class="form-label fw-semibold"></label>
+                        @* Manuel seçilebilen veya sağdaki saat chip'i tıklandığında otomatik seçilen hekim listesi *@
+                        <select asp-for="VeterinerId" asp-items="Model.Veterinerler" class="form-select" id="veterinerSelect">
+                            @* Varsayılan boş seçim *@
+                            <option value="">Veteriner hekim seçiniz...</option>
+                        </select>
+                        @* Veteriner seçimi doğrulama hatası *@
+                        <span asp-validation-for="VeterinerId" class="text-danger small"></span>
+                    </div>
+
+                    @* Hayvan sahibinin hekime ileteceği şikayet/not alanı *@
+                    <div class="mb-4">
+                        @* SahipNotu etiketi *@
+                        <label asp-for="SahipNotu" class="form-label fw-semibold"></label>
+                        @* Çok satırlı not metin alanı *@
+                        <textarea asp-for="SahipNotu" class="form-control" rows="3" placeholder="Şikayet veya hekime iletmek istediğiniz kısa not..."></textarea>
+                        @* SahipNotu doğrulama hatası *@
+                        <span asp-validation-for="SahipNotu" class="text-danger small"></span>
+                    </div>
+
+                    @* Form alt aksiyon butonları: İptal ve Randevu Talebi Gönder *@
+                    <div class="d-flex justify-content-end gap-2">
+                        @* Randevu oluşturmaktan vazgeçip listeye dönen bağlantı *@
+                        <a asp-action="Index" class="btn btn-light border">İptal</a>
+                        @* Formu sunucuya gönderen ana buton *@
+                        <button type="submit" class="btn btn-vet px-4">
+                            @* Yıldız ikonu ve gönderim metni *@
+                            <i class="bi bi-stars me-1"></i>Randevu Talebi Gönder
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    @* Sağ sütun: 2. Adım - REST API üzerinden canlı uygun hekim ve saatler paneli *@
+    <div class="col-lg-6">
+        @* Tam yükseklikli canlı sorgulama kartı *@
+        <div class="card h-100">
+            @* Kart başlığı: adım adı ve REST API canlı rozeti *@
+            <div class="card-header pastel-peach py-3 px-4 d-flex justify-content-between align-items-center">
+                @* 2 numaralı adım ikonu ve panel başlığı *@
+                <span class="fw-bold"><i class="bi bi-2-circle-fill me-2" style="color:var(--studio-peach);"></i>Canlı Uygun Hekim &amp; Saatler</span>
+                @* Canlı API bağlantısını belirten rozet *@
+                <span class="badge bg-white text-dark">REST API Live</span>
+            </div>
+            @* Kart gövdesi *@
+            <div class="card-body p-4">
+                @* Hangi API ucunun kullanıldığını açıklayan bilgilendirme paragrafı *@
+                <p class="small text-muted">
+                    <code>GET /api/veterinerler/uygun</code> üzerinden hizmet süresine göre çakışmasız saatler anlık hesaplanır.
+                </p>
+                @* AJAX yanıtına göre dinamik olarak güncellenecek uygun saatler kapsayıcısı *@
+                <div id="uygunSaatlerContainer" class="mt-3">
+                    @* Başlangıçta kullanıcıyı hizmet ve tarih seçmeye yönlendiren yer tutucu kutu *@
+                    <div class="text-center text-muted py-5 rounded-4 pastel-lavender">
+                        @* Takvim ikonu *@
+                        <i class="bi bi-calendar2-week fs-2 d-block mb-2" style="color:var(--studio-violet);"></i>
+                        @* Yönlendirme mesajı *@
+                        Uygun saatleri görmek için soldan <strong>hizmet</strong> ve <strong>tarih</strong> seçin.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* Doğrulama ve canlı uygun saat sorgulama betiklerini Scripts bölümüne ekler *@
+@section Scripts {
+    @* jQuery istemci tarafı doğrulama partial görünümü *@
+    <partial name="_ValidationScriptsPartial" />
+    @* Canlı uygun saatler için jQuery AJAX mantığını içeren script bloğu *@
+    <script>
+        // ====================================================================
+        // Canlı Uygun Saat Sorgulama (REST API -> jQuery AJAX Entegrasyonu)
+        // ====================================================================
+        // DOM tamamen yüklendiğinde çalışacak jQuery hazır (ready) fonksiyonu
+        $(function () {
+            // Hizmet veya tarih her değiştiğinde REST API'den boş saat dilimlerini çeker
+            function loadAvailableSlots() {
+                // Seçilen hizmet kimliğini okur
+                const hizmetId = $('#hizmetSelect').val();
+                // Seçilen randevu tarihini okur
+                const tarih = $('#tarihInput').val();
+                // Sonuçların basılacağı kapsayıcı DOM elemanını alır
+                const container = $('#uygunSaatlerContainer');
+
+                // Her iki alan da seçilmeden istek atma
+                if (!hizmetId || !tarih) {
+                    // Eksik seçim varsa bilgilendirici varsayılan kutuyu gösterir ve fonksiyondan çıkar
+                    container.html('<div class="text-center text-muted py-5 rounded-4 pastel-lavender">Uygun saatleri görmek için hizmet ve tarih seçiniz.</div>');
+                    return;
+                }
+
+                // API yanıtı beklenirken yükleniyor (spinner) animasyonu gösterir
+                container.html('<div class="text-center py-5"><div class="spinner-border spinner-border-sm me-2" style="color:var(--studio-violet);"></div>Uygun saatler getiriliyor...</div>');
+
+                // GET /api/veterinerler/uygun ucu, ortak RandevuService.UygunSaatleriGetirAsync metodunu çalıştırır
+                $.getJSON(`/api/veterinerler/uygun?hizmetId=${encodeURIComponent(hizmetId)}&tarih=${encodeURIComponent(tarih)}`)
+                    // API isteği başarılı olduğunda dönen hekim ve uygun saat listesini işler
+                    .done(function (data) {
+                        // Dönen veri boşsa kullanıcıya uygun hekim bulunamadığı uyarısını gösterir
+                        if (!data || data.length === 0) {
+                            container.html('<div class="alert alert-warning mb-0">Seçilen tarih ve hizmet için uygun hekim bulunamadı. Başka bir tarih deneyebilirsiniz.</div>');
+                            return;
+                        }
+
+                        // Gelen DTO listesini hekim kartları ve tıklanabilir saat butonları olarak DOM'a basar
+                        let html = '';
+                        // Her bir uygun veteriner kaydı için kart HTML'i oluşturur
+                        data.forEach(function (item) {
+                            // Hekim adı, uzmanlığı, kliniği, hizmet süresi ve ücretini kart başlığına ekler
+                            html += `<div class="rounded-4 p-3 mb-3 pastel-lavender border bg-opacity-50">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <div>
+                                        <div class="fw-bold">${item.veterinerTamAd}</div>
+                                        <div class="small text-muted">${item.uzmanlikAlani} &middot; ${item.klinikAdi}</div>
+                                    </div>
+                                    <span class="pill-price">${item.sureDakika} dk &middot; ${item.ucret} ₺</span>
+                                </div>
+                                <div class="d-flex flex-wrap gap-2 mt-2">`;
+
+                            // Hekimin her bir boş saat dilimi için tıklanabilir slot butonu üretir
+                            item.uygunSaatler.forEach(function (saat) {
+                                // Veteriner ID ve saat bilgisini data-* attribute'larına gömer
+                                html += `<button type="button" class="btn btn-sm slot-btn"
+                                    data-vet="${item.veterinerId}" data-saat="${saat}">${saat}</button>`;
+                            });
+
+                            // Slot kapsayıcısı ve hekim kartı div'lerini kapatır
+                            html += '</div></div>';
+                        });
+
+                        // Oluşturulan tüm hekim ve saat HTML'ini sağ panele yerleştirir
+                        container.html(html);
+                    })
+                    // API isteği hata döndürdüğünde sunucu mesajını veya genel hata metnini gösterir
+                    .fail(function (xhr) {
+                        // JSON yanıtında özel hata mesajı varsa onu, yoksa varsayılan metni alır
+                        const msg = xhr.responseJSON?.hata || 'Uygun saatler yüklenirken hata oluştu.';
+                        // Hata mesajını kırmızı uyarı kutusu içinde gösterir
+                        container.html(`<div class="alert alert-danger mb-0">${msg}</div>`);
+                    });
+            }
+
+            // Seçim kutularındaki değişiklikleri dinle
+            $('#hizmetSelect, #tarihInput').on('change', loadAvailableSlots);
+
+            // Bir saat chip'ine tıklandığında ilgili veteriner ve saat alanlarını otomatik doldur
+            $(document).on('click', '.slot-btn', function () {
+                // Önceki seçili saat butonunun aktif vurgusunu kaldırır
+                $('.slot-btn').removeClass('active');
+                // Tıklanan saat butonunu aktif olarak işaretler
+                $(this).addClass('active');
+                // Sol formdaki veteriner seçim kutusuna tıklanan hekimin ID'sini atar
+                $('#veterinerSelect').val($(this).data('vet'));
+                // Sol formdaki saat girişine tıklanan saat değerini yazar
+                $('#saatInput').val($(this).data('saat'));
+            });
+
+            // Sayfa query string ile (ör. ?hizmetId=1) açıldıysa ilk açılışta hemen sorgula
+            if ($('#hizmetSelect').val() && $('#tarihInput').val()) {
+                // İlk yüklemede uygun saatleri otomatik getirir
+                loadAvailableSlots();
+            }
+        });
+    </script>
+}

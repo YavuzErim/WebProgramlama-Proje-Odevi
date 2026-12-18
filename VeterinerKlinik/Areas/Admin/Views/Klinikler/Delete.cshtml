@@ -1,0 +1,24 @@
+@* Silinmek üzere seçilen Klinik modelini tanımlar *@
+@model Klinik
+@* Tarayıcı başlığını Klinik Sil olarak belirler *@
+@{ ViewData["Title"] = "Klinik Sil"; }
+
+@* Silme uyarısı için kırmızı kenarlıklı 6 sütunluk onay kartı *@
+<div class="card border-danger col-lg-6">
+    @* Kırmızı arka planlı ve beyaz yazılı kart başlığı *@
+    <div class="card-header bg-danger text-white fw-bold">Kliniği Sil</div>
+    @* Onay sorusu ve silme formunu barındıran kart gövdesi *@
+    <div class="card-body">
+        @* Silinecek kliniğin adını kalın vurgulayarak kullanıcıdan onay ister *@
+        <p><strong>@Model.Ad</strong> kliniğini silmek istediğinize emin misiniz?</p>
+        @* Silme işlemini güvenli şekilde HTTP POST ile Delete aksiyonuna gönderen form *@
+        <form asp-action="Delete" method="post">
+            @* Silinecek kliniğin kimliğini (Id) form parametresi olarak taşır *@
+            <input type="hidden" name="id" value="@Model.Id" />
+            @* Silme işlemini kesinleştiren kırmızı buton *@
+            <button type="submit" class="btn btn-danger">Evet, Sil</button>
+            @* Silmekten vazgeçip klinik listesine (Index) dönen bağlantı *@
+            <a asp-action="Index" class="btn btn-light border">Vazgeç</a>
+        </form>
+    </div>
+</div>
