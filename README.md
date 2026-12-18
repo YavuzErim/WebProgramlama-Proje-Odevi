@@ -4,7 +4,7 @@
 
 - **Öğrenci Numarası / Adı Soyadı:** `b241200024` - [Yavuz Selim Erim]
 - **Ders / Grup:** Web Programlama
-
+- **GitHub Reposu:** https://github.com/YavuzErim/WebProgramlama-Proje-Odevi
 
 ---
 
